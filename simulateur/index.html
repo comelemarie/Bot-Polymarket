@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulateur de patrimoine</title>
+<meta name="claude:search" content="Simulateur de placement financier en français : épargne mensuelle calculée depuis le salaire et le taux d'épargne, intérêts composés en bourse, et investissement locatif à crédit avec effet de levier. On règle des curseurs et l'on voit le patrimoine net, le cash-flow, le taux d'endettement, le rendement comparé et des suggestions chiffrées. Page noir et blanc avec un grand chiffre sur fond vert menthe et un graphique en courbes. Calculateur d'intérêts composés et simulateur d'investissement immobilier locatif.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0a0a);--ink:light-dark(#0a0a0a,#f2f2f2);--mut:light-dark(#555,#a8a8a8);--line:light-dark(#e2e2e2,#2b2b2b);--field:light-dark(#b8f5d0,#0a0a0a);--fink:light-dark(#0a0a0a,#b8f5d0);--area:light-dark(#b8f5d0,#1d4631);--soft:light-dark(#f3f3f3,#151515);--mint:light-dark(#b8f5d0,#b8f5d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3,.big,.kv b,legend{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+h1{font-size:clamp(28px,3.2vw,36px);line-height:1.05;margin:0 0 6px}
+h2{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0 0 20px}
+h3{font-size:18px;margin:28px 0 10px}
+p{margin:0 0 10px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.soft{background:var(--soft)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);border-bottom:1px solid var(--line)}
+.field{background:var(--field);color:var(--fink);display:flex;flex-direction:column;gap:18px;border-right:1px solid var(--line)}
+.field .lead{font-size:15px;opacity:.85}
+.hl{font-size:16px;font-weight:600;margin-top:8px}
+.big{font-size:clamp(40px,5.4vw,80px);font-weight:700;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.hsub{font-size:16px;max-width:36em}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;margin-top:auto;padding-top:16px;border-top:1px solid currentColor}
+.keys div{font-size:14px}.keys b{display:block;font:700 22px 'Space Grotesk',Inter,sans-serif}
+.chartbox{display:flex;flex-direction:column;gap:10px}
+.ctop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.ctop h2{font-size:22px;margin:0}
+.cw{position:relative;flex:1}
+#ch{width:100%;height:clamp(300px,42vw,440px);display:block;touch-action:pan-y}
+#ch .gl{stroke:var(--line)}#ch .ax{fill:var(--mut);font-size:12px}
+#ch .la{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 5;opacity:.6}
+#ch .lb{fill:none;stroke:var(--ink);stroke-width:3.5}
+#ch .lt{fill:var(--ink);font:600 13px Inter,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+#ch .hv{stroke:var(--ink);stroke-width:1}
+#tip{position:absolute;top:8px;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:8px;font-size:13px;line-height:1.45;display:none;white-space:nowrap}
+.tg{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.tg input{width:20px;height:20px;accent-color:var(--ink)}
+.note{font-size:13px;color:var(--mut)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.btn{min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;font:500 15px Inter,sans-serif;cursor:pointer}
+.btn:hover{background:var(--soft)}.btn.on{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 36px}
+fieldset{border:0;border-top:2px solid var(--ink);padding:14px 0 0;margin:0}
+legend{font-size:22px;font-weight:700;padding:0 10px 0 0}
+.f{margin-bottom:6px}
+.f label,.s label{display:block;font-size:14px;color:var(--mut)}
+.r{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;height:40px;accent-color:var(--ink);margin:0}
+.n{display:flex;align-items:center;gap:6px;flex:none}
+.n input,select{font:16px Inter,sans-serif;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.n input{width:6.4em;text-align:right}
+.n i{font-style:normal;font-size:13px;color:var(--mut);width:4.2em}
+.s{margin:10px 0}.s select{width:100%}
+#fs-immo.off .dim{opacity:.4}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px 56px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 24px}
+.kv div{border-top:1px solid var(--line);padding-top:8px;font-size:14px;color:var(--mut)}
+.kv b{display:block;font-size:26px;color:var(--ink);line-height:1.15}
+.kv span{display:block;font-size:13px}
+.bars{display:grid;gap:10px}
+.br{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px}
+.tr{height:26px;background:var(--soft);position:relative;display:flex}
+.tr span{display:block;height:100%;background:var(--ink)}
+.tr span.m{background:var(--mint)}
+.tr .mk{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.tr .mk::after{content:attr(data-t);position:absolute;top:-20px;left:4px;font-size:12px;white-space:nowrap;color:var(--mut)}
+.br b{font-weight:600;text-align:right;min-width:6em}
+.lgd{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}
+.lgd i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:var(--ink)}.lgd i.m{background:var(--mint)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px 44px}
+.tips article{border-top:2px solid var(--ink);padding-top:12px}
+.tips h3{margin:0 0 6px;font-size:19px;line-height:1.2}
+.tips p{color:var(--ink);font-size:15.5px;max-width:62ch}
+.tips .k{display:inline-block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--mut);font-size:13px}th:first-child,td:first-child{text-align:left}
+tr.hi td{background:var(--area);color:light-dark(#0a0a0a,#f2f2f2)}
+details{margin-top:28px;max-width:80ch}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details li{margin-bottom:6px;font-size:15px}
+footer{font-size:13px;color:var(--mut)}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.field{border-right:0}}
+@media(max-width:520px){.br{grid-template-columns:minmax(0,1fr) auto}.br .tr{grid-column:1/-1;grid-row:2}.keys b{font-size:19px}}
+@media(prefers-reduced-motion:no-preference){.tr span{transition:width .25s}}
+</style></head><body>
+
+<header class="hero">
+ <div class="field band">
+  <div><h1>Simulateur de patrimoine</h1><div class="lead">Bourse à intérêts composés et immobilier locatif à crédit, calculés mois par mois.</div></div>
+  <div><div class="hl" id="hl">Patrimoine net</div><div class="big" id="big">…</div></div>
+  <div class="hsub" id="hsub"></div>
+  <div class="keys" id="keys"></div>
+ </div>
+ <div class="chartbox band">
+  <div class="ctop"><h2>Évolution du patrimoine</h2><label class="tg"><input type="checkbox" id="real"> En euros d’aujourd’hui</label></div>
+  <div class="cw"><svg id="ch" role="img" aria-label="Courbes du patrimoine année par année"></svg><div id="tip"></div></div>
+  <div class="note">Survolez ou touchez le graphique pour lire chaque année. Zone menthe : ce que vous avez versé ; au-dessus, ce que les intérêts et le levier ont créé.</div>
+ </div>
+</header>
+
+<section class="band" id="params"><div class="wrap">
+ <h2>Vos paramètres</h2>
+ <div class="presets" id="presets">
+  <button class="btn" data-p="deb">Profil débutant</button>
+  <button class="btn" data-p="equ">Profil équilibré</button>
+  <button class="btn" data-p="amb">Profil ambitieux</button>
+  <button class="btn" data-p="def">Valeurs par défaut</button>
+ </div>
+ <div class="g3">
+  <fieldset><legend>Vous</legend><div id="g-profil"></div></fieldset>
+  <fieldset><legend>Bourse</legend><div id="g-bourse"></div>
+   <div class="s"><label for="env">Enveloppe fiscale</label><select id="env">
+    <option value="pea">PEA (17,2 % de prélèvements sociaux après 5 ans)</option>
+    <option value="av">Assurance-vie (après 8 ans, abattement 4 600 €)</option>
+    <option value="cto">Compte-titres (flat tax 30 %)</option></select></div>
+   <p class="note">5 % par an correspond à peu près à un ETF actions monde sur longue période, inflation non déduite ; les années réelles varient fortement.</p>
+  </fieldset>
+  <fieldset id="fs-immo"><legend>Immobilier locatif</legend>
+   <label class="tg"><input type="checkbox" id="on"> Inclure un achat locatif à crédit</label>
+   <div class="dim"><div id="g-immo"></div>
+   <div class="s"><label for="fisc">Régime fiscal</label><select id="fisc">
+    <option value="lmnp">LMNP au réel (meublé, amortissement)</option>
+    <option value="mbic">Micro-BIC (meublé, abattement 50 %)</option>
+    <option value="mfon">Micro-foncier (nu, abattement 30 %)</option>
+    <option value="reel">Foncier au réel (nu)</option></select></div>
+   <div class="s"><label for="tmi">Tranche marginale d’imposition</label><select id="tmi">
+    <option value="0">0 %</option><option value="11">11 %</option><option value="30">30 %</option><option value="41">41 %</option><option value="45">45 %</option></select></div>
+   <p class="note">L’apport est prélevé sur votre portefeuille boursier le jour de l’achat. Un cash-flow négatif est payé par votre épargne mensuelle, un cash-flow positif y est réinvesti.</p>
+   </div>
+  </fieldset>
+ </div>
+</div></section>
+
+<section class="band soft"><div class="wrap">
+ <h2 id="rh">Résultats</h2>
+ <div class="cols">
+  <div id="immo-res">
+   <div class="kv" id="kv"></div>
+   <h3>Taux d’endettement à l’achat</h3><div class="bars" id="hcsf"></div>
+   <h3>Rendement annuel de votre argent</h3><div class="bars" id="cmp"></div>
+   <p class="note" style="margin-top:8px">Taux de rendement interne : apport, cash-flows mensuels et revente théorique au dernier mois, sans frais de revente ni impôt sur la plus-value.</p>
+  </div>
+  <div>
+   <h3 style="margin-top:0">Ce que vous possédez à la fin</h3><div class="bars" id="comp"></div>
+   <h3>Bourse seule : versements et intérêts</h3><div class="bars" id="ci"></div>
+   <div class="lgd"><span><i></i>Versé</span><span><i class="m"></i>Intérêts composés</span></div>
+   <p id="tax" style="margin-top:14px"></p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Suggestions personnalisées</h2>
+ <div class="tips" id="tips"></div>
+</div></section>
+
+<section class="band soft"><div class="wrap">
+ <h2>Année par année</h2>
+ <div class="scroll"><table id="tb"></table></div>
+ <details><summary>Hypothèses du calcul</summary><ul>
+  <li>Calcul mensuel. L’épargne vaut salaire × taux d’épargne ; le salaire progresse chaque année du taux indiqué.</li>
+  <li>Le rendement boursier est capitalisé chaque mois, frais annuels déduits. Il est constant : la réalité alterne bonnes et mauvaises années.</li>
+  <li>Immobilier : prix + frais de notaire + travaux, moins l’apport, financés à crédit amortissable. Les travaux sont supposés valoriser le bien.</li>
+  <li>Loyer diminué de la vacance ; charges (taxe foncière, copropriété, assurance PNO) indexées sur l’inflation ; gestion en % du loyer.</li>
+  <li>Impôt = base imposable × (TMI + 17,2 %), sans report de déficit. LMNP réel : amortissement du bâti (85 % du prix sur 30 ans) et des travaux sur 10 ans.</li>
+  <li>Taux d’endettement selon la règle du HCSF : (mensualités + autres crédits) ÷ (revenus + 70 % du loyer), plafond 35 %.</li>
+  <li>Le patrimoine affiché est brut d’impôt de sortie, sauf la ligne dédiée à l’enveloppe boursière.</li>
+ </ul></details>
+ <footer><p style="margin-top:20px">Simulation indicative, pas un conseil en investissement. Les performances passées ne préjugent pas des performances futures ; un placement en actions peut perdre de la valeur.</p></footer>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const F=[
+ ['profil','sal','Salaire net mensuel',800,20000,50,3000,'€'],
+ ['profil','tx','Taux d’épargne',0,80,1,20,'% du salaire'],
+ ['profil','salg','Hausse de salaire',0,8,0.1,2,'% par an'],
+ ['profil','cap0','Épargne déjà placée',0,500000,500,10000,'€'],
+ ['profil','H','Horizon',2,45,1,25,'ans'],
+ ['profil','infl','Inflation',0,6,0.1,2,'% par an'],
+ ['profil','autres','Autres crédits en cours',0,3000,10,0,'€ / mois'],
+ ['bourse','rdt','Rendement annuel',0,12,0.1,5,'%'],
+ ['bourse','fees','Frais annuels',0,3,0.05,0.25,'%'],
+ ['immo','yb','Achat dans',0,20,1,2,'ans'],
+ ['immo','prix','Prix du bien',30000,1500000,5000,180000,'€'],
+ ['immo','not','Frais de notaire',2,9,0.5,8,'%'],
+ ['immo','trav','Travaux',0,200000,1000,10000,'€'],
+ ['immo','apport','Apport',0,400000,1000,20000,'€'],
+ ['immo','taux','Taux du crédit',0.5,7,0.05,3.4,'%'],
+ ['immo','duree','Durée du crédit',10,25,1,25,'ans'],
+ ['immo','ass','Assurance emprunteur',0,0.8,0.01,0.3,'% par an'],
+ ['immo','loyer','Loyer mensuel',200,6000,10,950,'€'],
+ ['immo','vac','Vacance locative',0,3,0.25,0.5,'mois / an'],
+ ['immo','charges','Taxe foncière, copro, PNO',0,15000,100,2200,'€ / an'],
+ ['immo','gest','Gestion locative',0,10,0.5,0,'% du loyer'],
+ ['immo','revb','Revalorisation du bien',-2,5,0.1,1.5,'% par an'],
+ ['immo','revl','Revalorisation des loyers',0,4,0.1,1.5,'% par an']
+];
+const SEL=['env','fisc','tmi'],CHK=['on','real'],KEY='simpat-v1';
+const DEF={env:'pea',fisc:'lmnp',tmi:'30',on:true,real:false};F.forEach(f=>DEF[f[1]]=f[6]);
+const PRE={
+ def:{},
+ deb:{sal:2000,tx:10,salg:2,cap0:2000,H:30,yb:4,prix:95000,trav:5000,apport:10000,loyer:540,charges:1300,gest:0,fisc:'lmnp',tmi:'11'},
+ equ:{sal:3000,tx:20,cap0:10000,H:25,yb:2,prix:180000,trav:10000,apport:20000,loyer:950,charges:2200,tmi:'30'},
+ amb:{sal:4800,tx:35,salg:2.5,cap0:40000,H:20,yb:1,prix:260000,trav:25000,apport:35000,loyer:1450,charges:3200,gest:6,fisc:'lmnp',tmi:'30',duree:25}
+};
+const RG={lmnp:'LMNP au réel',mbic:'micro-BIC',mfon:'micro-foncier',reel:'foncier au réel'};
+const eur=v=>Math.round(v).toLocaleString('fr-FR')+' €';
+const sg=v=>(v>=0?'+':'−')+eur(Math.abs(v));
+const short=v=>{const a=Math.abs(v);return a>=1e6?(v/1e6).toLocaleString('fr-FR',{maximumFractionDigits:a>=1e7?1:2})+' M€':a>=1e3?Math.round(v/1e3).toLocaleString('fr-FR')+' k€':Math.round(v)+' €'};
+const pc=(v,d=1)=>(v*100).toLocaleString('fr-FR',{maximumFractionDigits:d})+' %';
+const pmt=(L,r,n)=>{const i=r/1200,N=n*12;return i?L*i/(1-(1+i)**-N):L/N};
+const nice=x=>{const e=10**Math.floor(Math.log10(x||1)),f=x/e;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e};
+
+for(const g of['profil','bourse','immo'])$('g-'+g).innerHTML=F.filter(f=>f[0]===g).map(([,id,l,mi,ma,st,,u])=>`<div class="f"><label for="${id}">${l}</label><div class="r"><input type="range" id="${id}-r" min="${mi}" max="${ma}" step="${st}" aria-label="${l}"><span class="n"><input type="number" id="${id}" min="${mi}" step="${st}" inputmode="decimal"><i>${u}</i></span></div></div>`).join('');
+
+function setAll(s){F.forEach(f=>{const v=s[f[1]]??DEF[f[1]];$(f[1]).value=v;$(f[1]+'-r').value=v});SEL.forEach(k=>$(k).value=s[k]??DEF[k]);CHK.forEach(k=>$(k).checked=s[k]??DEF[k])}
+function read(){const p={};F.forEach(f=>{const v=parseFloat($(f[1]).value);p[f[1]]=isNaN(v)?f[6]:v});SEL.forEach(k=>p[k]=$(k).value);CHK.forEach(k=>p[k]=$(k).checked);p.H=Math.max(1,Math.round(p.H));return p}
+
+function sim(p){
+ const M=p.H*12,rm=(1+(p.rdt-p.fees)/100)**(1/12)-1,tm=(+p.tmi+17.2)/100;
+ const buy=p.on&&p.yb<p.H?Math.round(p.yb)*12:-1;
+ let PA=p.cap0,PB=p.cap0,vers=p.cap0,crd=0,val=0,pay=0,ins=0,loan=0,cost=0,ap=0,cfY=0,cf1=null,sBuy=0,apShort=false,taxY1=0;
+ const rows=[{y:0,PA,PB,vers,val:0,crd:0,cf:0,net:PB}],fl=[];
+ for(let m=0;m<M;m++){
+  const yr=Math.floor(m/12),s=p.sal*(1+p.salg/100)**yr,sav=s*p.tx/100;
+  let cf=0;
+  if(m===buy){cost=p.prix*(1+p.not/100)+p.trav;ap=Math.min(p.apport,Math.max(PB,0),cost);apShort=ap<p.apport-1;PB-=ap;loan=cost-ap;crd=loan;pay=loan>0?pmt(loan,p.taux,p.duree):0;ins=loan*p.ass/1200;val=p.prix+p.trav;sBuy=s}
+  if(buy>=0&&m>=buy){
+   const k=m-buy,ky=Math.floor(k/12);
+   const rent=p.loyer*(1+p.revl/100)**ky*(1-p.vac/12);
+   const ch=p.charges/12*(1+p.infl/100)**ky+rent*p.gest/100;
+   let it=0,mp=0;
+   if(crd>0.005){it=crd*p.taux/1200;mp=pay+ins;crd=Math.max(0,crd-(pay-it))}
+   const am=p.prix*0.85/360+(ky<10?p.trav/120:0);
+   const base=p.fisc==='mbic'?rent*0.5:p.fisc==='mfon'?rent*0.7:p.fisc==='reel'?rent-ch-it-(mp?ins:0):rent-ch-it-(mp?ins:0)-am;
+   const tax=Math.max(0,base)*tm;
+   cf=rent-ch-mp-tax;
+   if(ky===0)taxY1+=tax;
+   if(cf1===null)cf1=cf;
+   fl.push((k===0?-ap:0)+cf);
+   val*=(1+p.revb/100)**(1/12);
+  }
+  PA=PA*(1+rm)+sav;PB=PB*(1+rm)+sav+cf;vers+=sav;cfY+=cf;
+  if(m%12===11){rows.push({y:yr+1,PA,PB,vers,val,crd,cf:cfY,net:PB+val-crd});cfY=0}
+ }
+ if(fl.length)fl[fl.length-1]+=val-crd;
+ const L=rows[rows.length-1],bought=buy>=0;
+ const hc=bought?(pay+ins+p.autres)/(sBuy+0.7*p.loyer):0;
+ return{rows,L,bought,pay,ins,loan,cost,ap,apShort,cf1:cf1??0,hc,fl,sBuy,taxY1,fin:bought?L.net:L.PA};
+}
+function irr(f){
+ if(!f.length||f.every(x=>x>=0)||f.every(x=>x<=0))return null;
+ const npv=r=>{let a=0,d=1;for(const c of f){a+=c/d;d*=1+r}return a};
+ let lo=-0.08,hi=0.2;if(npv(lo)*npv(hi)>0)return null;
+ for(let i=0;i<70;i++){const m=(lo+hi)/2;if(npv(lo)*npv(m)<=0)hi=m;else lo=m}
+ return(1+(lo+hi)/2)**12-1;
+}
+const exitTax=(env,g)=>g<=0?0:env==='pea'?g*0.172:env==='av'?Math.max(0,g-4600)*0.247:g*0.30;
+
+let cur=null,G=null;
+function update(){
+ const p=read();
+ try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}
+ $('fs-immo').classList.toggle('off',!p.on);
+ const r=sim(p);r.irr=r.bought?irr(r.fl):null;
+ cur={p,r};
+ hero();draw();results();table();tips();
+}
+const dv=(p,v,y)=>p.real?v/(1+p.infl/100)**y:v;
+
+function hero(){
+ const{p,r}=cur,L=r.L,d=v=>dv(p,v,p.H);
+ $('hl').textContent=`Patrimoine net dans ${p.H} ans`+(p.real?', en euros d’aujourd’hui':'');
+ $('big').textContent=eur(d(r.fin));
+ $('hsub').textContent=r.bought?`Bourse + un bien locatif acheté dans ${p.yb} an${p.yb>1?'s':''}. Avec la bourse seule : ${eur(d(L.PA))}, soit ${sg(d(r.fin-L.PA))} pour la stratégie avec immobilier.`
+  :p.on?`L’achat immobilier tombe après l’horizon choisi : résultat 100 % bourse.`
+  :`100 % bourse, intérêts composés à ${pc((p.rdt-p.fees)/100,2)} par an net de frais.`;
+ const k=[['Épargne mensuelle aujourd’hui',eur(p.sal*p.tx/100)],['Total versé sur la période',eur(d(L.vers))],['Gagné grâce aux intérêts (bourse seule)',eur(d(L.PA-L.vers))],['Revenu passif possible, règle des 4 %',eur(d(r.fin)*0.04/12)+' / mois']];
+ $('keys').innerHTML=k.map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('');
+}
+
+function draw(){
+ if(!cur)return;
+ const{p,r}=cur,svg=$('ch'),W=svg.clientWidth,Hh=svg.clientHeight;if(!W)return;
+ const R=r.rows,S=[{k:'vers',n:'Versé'},{k:'PA',n:'Bourse seule'}];
+ if(r.bought)S.push({k:'net',n:'Bourse + immobilier'});
+ let mx=1,mn=0;R.forEach(o=>S.forEach(s=>{const v=dv(p,o[s.k],o.y);mx=Math.max(mx,v);mn=Math.min(mn,v)}));
+ const st=nice((mx-mn)/4);mx=Math.ceil(mx/st)*st;mn=Math.floor(mn/st)*st;
+ const l=W<480?46:58,rt=12,t=24,b=28,X=y=>l+(W-l-rt)*y/p.H,Y=v=>t+(Hh-t-b)*(1-(v-mn)/(mx-mn||1));
+ G={l,rt,X,t,b,Hh};
+ let h='';
+ for(let v=mn;v<=mx+st/2;v+=st)h+=`<line x1="${l}" x2="${W-rt}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end" class="ax">${short(v)}</text>`;
+ const xs=p.H<=8?1:p.H<=20?5:p.H<=40?10:15,tx=W<480?(p.H<=8?2:xs):xs;
+ for(let y=0;y<=p.H;y+=tx)h+=`<text x="${X(y)}" y="${Hh-8}" text-anchor="${y===0?'start':y===p.H?'end':'middle'}" class="ax">${y===0?'auj.':y+' ans'}</text>`;
+ const pts=k=>R.map(o=>X(o.y).toFixed(1)+','+Y(dv(p,o[k],o.y)).toFixed(1)).join(' L');
+ h+=`<path d="M${X(0)},${Y(0)} L${pts('vers')} L${X(p.H)},${Y(0)}Z" fill="var(--area)"/>`;
+ h+=`<path d="M${pts('PA')}" class="la"/>`;
+ if(r.bought)h+=`<path d="M${pts('net')}" class="lb"/>`;
+ const last=R[R.length-1],lab=S.map(s=>({n:s.n,y:Y(dv(p,last[s.k],p.H))-9})).sort((a,b)=>a.y-b.y);
+ lab[0].y=Math.max(lab[0].y,16);
+ for(let i=1;i<lab.length;i++)if(lab[i].y-lab[i-1].y<18)lab[i].y=lab[i-1].y+18;
+ h+=lab.map(o=>`<text x="${W-rt-4}" y="${o.y}" text-anchor="end" class="lt">${o.n}</text>`).join('');
+ h+=`<line class="hv" id="hv" y1="${t}" y2="${Hh-b}" x1="-9" x2="-9"/>`;
+ svg.innerHTML=h;
+}
+const ro=new ResizeObserver(draw);ro.observe($('ch'));
+function hover(e){
+ if(!cur||!G)return;const{p,r}=cur,svg=$('ch'),bb=svg.getBoundingClientRect(),x=e.clientX-bb.left;
+ const y=Math.max(0,Math.min(p.H,Math.round((x-G.l)/(bb.width-G.l-G.rt)*p.H))),o=r.rows[y],tip=$('tip'),d=v=>eur(dv(p,v,y));
+ $('hv').setAttribute('x1',G.X(y));$('hv').setAttribute('x2',G.X(y));
+ tip.innerHTML=`<b>${y===0?'Aujourd’hui':'Année '+y}</b><br>`+(r.bought?`Bourse + immobilier : ${d(o.net)}<br>`:'')+`Bourse seule : ${d(o.PA)}<br>Versé : ${d(o.vers)}`+(r.bought&&o.val?`<br>Bien ${d(o.val)} · dette ${d(o.crd)}`:'');
+ tip.style.display='block';
+ const w=tip.offsetWidth,px=G.X(y);tip.style.left=Math.max(0,Math.min(bb.width-w,px>bb.width/2?px-w-12:px+12))+'px';
+}
+$('ch').addEventListener('pointermove',hover);$('ch').addEventListener('pointerdown',hover);
+$('ch').addEventListener('pointerleave',()=>{$('tip').style.display='none';const v=$('hv');if(v){v.setAttribute('x1',-9);v.setAttribute('x2',-9)}});
+
+const bar=(lab,parts,txt,max)=>`<div class="br"><span>${lab}</span><div class="tr">${parts.map(([v,c])=>`<span class="${c||''}" style="width:${Math.max(0,Math.min(100,v/max*100))}%"></span>`).join('')}</div><b>${txt}</b></div>`;
+
+function results(){
+ const{p,r}=cur,L=r.L,d=v=>dv(p,v,p.H),bR=(p.rdt-p.fees)/100;
+ $('immo-res').style.display=r.bought?'':'none';
+ if(r.bought){
+  const gap=r.fin-L.PA;
+  $('rh').textContent=gap>=0?`Le levier immobilier ajoute ${eur(d(gap))} à ${p.H} ans`:`À ces conditions, la bourse seule fait mieux de ${eur(d(-gap))}`;
+  const rb=p.loyer*12/p.prix,rn=(p.loyer*12*(1-p.vac/12)*(1-p.gest/100)-p.charges)/r.cost;
+  const kv=[
+   ['Coût total du projet',eur(r.cost),'prix, notaire et travaux'],
+   ['Emprunt',eur(r.loan),r.apShort?`apport limité à ${eur(r.ap)} : portefeuille insuffisant`:`apport ${eur(r.ap)}`],
+   ['Mensualité',eur(r.pay+r.ins),`dont assurance ${eur(r.ins)}`],
+   ['Cash-flow mensuel, 1re année',sg(r.cf1),r.cf1<0?'effort d’épargne, impôt inclus':'autofinancé, impôt inclus'],
+   ['Rendement brut',pc(rb),'loyer annuel ÷ prix'],
+   ['Rendement net de charges',pc(rn),'avant crédit et impôt'],
+   ['Effet de levier',r.ap>0?'× '+(r.cost/r.ap).toLocaleString('fr-FR',{maximumFractionDigits:1}):'100 % financé','valeur contrôlée par euro d’apport'],
+   ['Impôt locatif, 1re année',eur(r.taxY1),RG[p.fisc]+', TMI '+p.tmi+' %']
+  ];
+  $('kv').innerHTML=kv.map(([a,b,c])=>`<div>${a}<b>${b}</b><span>${c}</span></div>`).join('');
+  $('hcsf').innerHTML=`<div class="br"><span>Vous</span><div class="tr"><span style="width:${Math.min(100,r.hc/0.5*100)}%"></span><i class="mk" style="left:70%" data-t="35 % max"></i></div><b>${pc(r.hc)}</b></div>`;
+  const ir=r.irr,mxr=Math.max(bR,ir??0,0.01);
+  $('cmp').innerHTML=bar('Immobilier avec levier',[[ir??mxr,'']],ir==null?'très élevé':pc(ir),mxr)+bar('Bourse',[[bR,'m']],pc(bR),mxr);
+ }else $('rh').textContent=`Vos intérêts composés pèsent ${pc((L.PA-L.vers)/L.PA,0)} du capital final`;
+ const comp=r.bought?[['Portefeuille boursier',L.PB],['Bien immobilier',L.val],['Dette restante',-L.crd],['Patrimoine net',L.net]]:[['Portefeuille boursier',L.PA]];
+ const mc=Math.max(...comp.map(c=>Math.abs(c[1])),1);
+ $('comp').innerHTML=comp.map(([a,v])=>bar(a,[[Math.abs(v),a==='Patrimoine net'?'m':'']],(v<0?'−':'')+eur(d(Math.abs(v))),mc)).join('');
+ $('ci').innerHTML=bar('Bourse seule',[[L.vers,''],[L.PA-L.vers,'m']],eur(d(L.PA)),L.PA);
+ const g=L.PA-L.vers,tx=exitTax(p.env,g);
+ $('tax').innerHTML=`Retrait total en bourse seule : <b>${eur(d(L.PA-tx))}</b> après ${eur(d(tx))} d’impôt de sortie (${$('env').selectedOptions[0].textContent.split(' (')[0]}).`;
+}
+
+function table(){
+ const{p,r}=cur,R=r.rows,b=r.bought;
+ const hd=['Année','Versé','Bourse seule'].concat(b?['Bourse (mixte)','Valeur du bien','Dette','Cash-flow','Patrimoine mixte']:[]);
+ const by=b?Math.round(p.yb):-1;
+ $('tb').innerHTML=`<thead><tr>${hd.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>`+R.slice(1).map(o=>{const d=v=>eur(dv(p,v,o.y));return`<tr${o.y===by+1&&b?' class="hi"':''}><td>${o.y}</td><td>${d(o.vers)}</td><td>${d(o.PA)}</td>`+(b?`<td>${d(o.PB)}</td><td>${o.val?d(o.val):'–'}</td><td>${o.val?d(o.crd):'–'}</td><td>${o.val?(o.cf<0?'−':'+')+d(Math.abs(o.cf)):'–'}</td><td><b>${d(o.net)}</b></td>`:'')+'</tr>'}).join('')+'</tbody>';
+}
+
+function tips(){
+ const{p,r}=cur,L=r.L,T=[],d=v=>eur(dv(p,v,p.H)),fin=r.fin,sav=p.sal*p.tx/100,f=q=>sim({...p,...q});
+ const res3=p.sal*(1-p.tx/100)*3,res6=res3*2;
+ T.push(['Base','Épargne de précaution d’abord',`Gardez ${eur(res3)} à ${eur(res6)} (3 à 6 mois de dépenses) sur Livret A ou LDDS, disponibles et sans risque. `+(p.cap0<res3?`Votre épargne placée (${eur(p.cap0)}) ne la couvre pas encore : constituez-la avant d’investir en actions.`:`Si elle est en plus de vos ${eur(p.cap0)} placés, vous êtes prêt à investir.`)]);
+ const up=f({tx:p.tx+5}).fin-fin;
+ T.push(['Levier n°1','Épargner 5 points de plus',`Passer de ${p.tx} % à ${p.tx+5} % de votre salaire (+${eur(p.sal*0.05)} par mois) donne <b>${sg(dv(p,up,p.H))}</b> à ${p.H} ans. Automatisez un virement le jour de la paie et augmentez-le à chaque hausse de salaire.`]);
+ if(p.H>5){const late=L.PA-f({H:p.H-5,on:false}).L.PA;T.push(['Temps','Chaque année compte',`Commencer 5 ans plus tard, à date d’arrivée égale, vous coûterait <b>${d(late)}</b> en bourse seule. Les dernières années produisent le plus d’intérêts : ne vendez pas lors des baisses.`])}
+ if(p.fees>0.3){const nf=f({fees:0.2,on:false}).L.PA-L.PA;T.push(['Frais','Réduisez les frais',`À ${pc(p.fees/100,2)} par an, vos frais coûtent <b>${d(nf)}</b> de plus qu’un ETF monde à 0,2 % via un courtier à bas coût.`])}
+ else T.push(['Frais','Vos frais sont bas',`À ${pc(p.fees/100,2)} par an vous êtes dans la norme d’un ETF indiciel. Restez diversifié (monde entier, des milliers d’entreprises) plutôt que de choisir des actions une par une.`]);
+ const g=L.PA-L.vers,cand=['pea','av','cto'].map(e=>[e,exitTax(e,g)]).sort((a,b)=>a[1]-b[1]);
+ const nm={pea:'le PEA',av:'l’assurance-vie',cto:'le compte-titres'};
+ let et=`Sur ${d(g)} de plus-values, l’impôt de sortie serait de ${d(exitTax(p.env,g))} avec ${nm[p.env]}`+(p.env!==cand[0][0]?`, contre ${d(cand[0][1])} avec ${nm[cand[0][0]]} : <b>${d(exitTax(p.env,g)-cand[0][1])} d’économie</b>.`:', l’enveloppe la plus légère ici.');
+ if(L.vers>150000)et+=` Vos versements dépasseront le plafond du PEA (150 000 €) : complétez avec une assurance-vie en gestion libre sur ETF.`;
+ T.push(['Fiscalité','Choisissez la bonne enveloppe',et]);
+ if(r.bought){
+  const perE=(r.pay+r.ins)/Math.max(r.loan,1),maxM=0.35*(r.sBuy+0.7*p.loyer)-p.autres,lmax=r.loan>0?maxM/perE:0;
+  if(r.hc>0.35)T.push(['Banque','Votre dossier dépasse 35 %',`Taux d’endettement de ${pc(r.hc)} : la banque refusera probablement. Emprunt maximal ≈ <b>${eur(lmax)}</b> à ces conditions, soit un bien d’environ ${eur((lmax+r.ap-p.trav)/(1+p.not/100))} avec votre apport et vos travaux.`]);
+  else T.push(['Banque','Votre capacité d’emprunt',`Avec ${pc(r.hc)} d’endettement, il vous reste de la marge : emprunt possible jusqu’à ≈ <b>${eur(lmax)}</b> sur ${p.duree} ans. Ne l’utilisez pas en entier : gardez une marge pour un second projet.`]);
+  const eq=(r.pay+r.ins+p.charges/12)/((1-p.vac/12)*(1-p.gest/100));
+  if(r.cf1<0)T.push(['Cash-flow',`Effort de ${eur(-r.cf1)} par mois`,`Cela représente ${pc(-r.cf1/sav,0)} de votre épargne mensuelle`+(-r.cf1>sav?' : <b>plus que ce que vous épargnez</b>, le projet ponctionnerait votre portefeuille.':', le reste continue d’aller en bourse.')+` Loyer d’équilibre hors impôt : ≈ <b>${eur(eq)}</b>. Pistes : négocier le prix, louer meublé, colocation, crédit sur 25 ans.`]);
+  else T.push(['Cash-flow','Le bien s’autofinance',`Cash-flow de ${sg(r.cf1)} par mois après impôt : le locataire rembourse le crédit et l’excédent est réinvesti en bourse chaque mois.`]);
+  const ir=r.irr,bR=(p.rdt-p.fees)/100;
+  T.push(['Levier','Immobilier ou bourse ?',ir==null?'Sans apport ni effort, le rendement de vos fonds propres est très élevé : c’est l’effet de levier à son maximum, avec un risque porté par la dette.':ir>bR?`Votre apport rapporte ≈ <b>${pc(ir)}</b> par an grâce au crédit, contre ${pc(bR)} en bourse. Le levier fonctionne tant que la revalorisation du bien et les loyers couvrent le coût du crédit (${pc(p.taux/100,2)}).`:`Votre apport ne rapporte que ≈ ${pc(ir)} par an, moins que les ${pc(bR)} de la bourse. Le levier ne compense pas le coût du crédit ou des charges : revoyez le prix, le loyer ou la fiscalité.`]);
+  const regs=Object.keys(RG).map(k=>[k,f({fisc:k}).fin]).sort((a,b)=>b[1]-a[1]);
+  if(regs[0][0]!==p.fisc)T.push(['Fiscalité locative',`Passez en ${RG[regs[0][0]]}`,`Par rapport au ${RG[p.fisc]}, ce régime ajouterait <b>${d(regs[0][1]-fin)}</b> à votre patrimoine final avec une TMI de ${p.tmi} %.`+(regs[0][0]==='lmnp'||regs[0][0]==='mbic'?' Il suppose une location meublée.':'')]);
+  else T.push(['Fiscalité locative',`Le ${RG[p.fisc]} est le bon choix`,`Parmi les quatre régimes simulés, c’est celui qui laisse le plus de patrimoine avec une TMI de ${p.tmi} %.`]);
+  const ok=q=>{const s=f(q);return s.bought&&s.hc<=0.35&&!s.apShort?s:null};
+  const ap=[0,.05,.1,.15,.2,.3,.5].map(x=>Math.round(r.cost*x/1000)*1000).map(a=>[a,ok({apport:a})]).filter(x=>x[1]).sort((a,b)=>b[1].fin-a[1].fin)[0];
+  if(ap&&Math.abs(ap[0]-r.ap)>=1000&&ap[1].fin-fin>500)T.push(['Apport',`Apport optimal ≈ ${eur(ap[0])}`,`Mettre ${eur(ap[0])} au lieu de ${eur(r.ap)} donnerait <b>${d(ap[1].fin-fin)}</b> de plus, endettement sous 35 %. `+(ap[0]<r.ap?'Votre argent travaille mieux en bourse qu’à rembourser un crédit à ce taux.':'Le crédit coûte plus cher que ce que rapporte la bourse : mieux vaut emprunter moins.')]);
+  const yb=[];for(let y=0;y<=Math.min(10,p.H-1);y++){const s=ok({yb:y});if(s)yb.push([y,s.fin])}
+  yb.sort((a,b)=>b[1]-a[1]);
+  if(yb.length&&yb[0][0]!==Math.round(p.yb)&&yb[0][1]-fin>500)T.push(['Calendrier',`Achetez dans ${yb[0][0]} an${yb[0][0]>1?'s':''}`,`Plutôt que dans ${p.yb} an${p.yb>1?'s':''} : <b>${d(yb[0][1]-fin)}</b> de plus à ${p.H} ans, tout en respectant la règle des 35 % et votre apport.`]);
+ }else if(!p.on)T.push(['Immobilier','Testez l’effet de levier',`Cochez « Inclure un achat locatif » : avec votre salaire, une mensualité jusqu’à ${eur(0.35*p.sal-p.autres)} reste dans la règle des 35 %. Le simulateur cherche ensuite l’apport, la date d’achat et le régime fiscal les plus efficaces.`]);
+ T.push(['Sortie','Vivre de son patrimoine',`La règle des 4 % suggère qu’un retrait de ${d(fin*0.04/12)} par mois est tenable sur 30 ans environ, avec ce patrimoine final. Pour viser un revenu, ajustez taux d’épargne et horizon jusqu’à atteindre le montant voulu.`]);
+ $('tips').innerHTML=T.map(([k,h,t])=>`<article><span class="k">${k}</span><h3>${h}</h3><p>${t}</p></article>`).join('');
+}
+
+let q=0;const sched=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;update()})};
+document.addEventListener('input',e=>{const t=e.target;if(!t.id)return;if(t.id.endsWith('-r'))$(t.id.slice(0,-2)).value=t.value;else if($(t.id+'-r'))$(t.id+'-r').value=t.value;sched()});
+document.addEventListener('change',sched);
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;setAll({...DEF,...PRE[b.dataset.p],real:$('real').checked});document.querySelectorAll('#presets .btn').forEach(x=>x.classList.toggle('on',x===b));update()});
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+setAll(saved);update();
+}
+</script>
+</body></html>
