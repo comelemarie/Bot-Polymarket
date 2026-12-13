@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulateur de patrimoine</title>
-<meta name="claude:search" content="Simulateur de placement financier en français : épargne mensuelle calculée depuis le salaire et le taux d'épargne, intérêts composés en bourse, et investissement locatif à crédit avec effet de levier. On règle des curseurs et l'on voit le patrimoine net, le cash-flow, le taux d'endettement, le rendement comparé et des suggestions chiffrées. Page noir et blanc avec un grand chiffre sur fond vert menthe et un graphique en courbes. Calculateur d'intérêts composés et simulateur d'investissement immobilier locatif.">
+<meta name="claude:search" content="Simulateur de placement financier en français : épargne mensuelle calculée depuis le salaire et le taux d'épargne, intérêts composés en bourse, et investissement locatif à crédit avec effet de levier. On règle des curseurs et l'on voit le patrimoine net, le cash-flow, le taux d'endettement, le rendement comparé et des suggestions chiffrées. Page noir et blanc avec un grand chiffre sur fond vert menthe et un graphique en courbes. Calculateur d'intérêts composés et simulateur d'investissement immobilier locatif : on entre le prix du bien, il calcule frais de notaire, taxes, charges et le loyer idéal pour dégager un complément d'épargne.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -63,6 +63,9 @@ input[type=range]{flex:1;height:40px;accent-color:var(--ink);margin:0}
 .kv b{display:block;font-size:26px;color:var(--ink);line-height:1.15}
 .kv span{display:block;font-size:13px}
 .bars{display:grid;gap:10px}
+.dl div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}.dl div span:last-child{white-space:nowrap;font-weight:500}.dl div.t{border-bottom:2px solid var(--ink);font-weight:700}.dl small{display:block;color:var(--mut);font-size:13px}
+.verd{margin-top:18px;padding:14px 16px;background:var(--area);color:light-dark(#0a0a0a,#f2f2f2);max-width:62ch}
+.adv{margin-top:6px;max-width:none}.adv summary{font-size:15px}
 .br{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14px}
 .tr{height:26px;background:var(--soft);position:relative;display:flex}
 .tr span{display:block;height:100%;background:var(--ink)}
@@ -124,14 +127,22 @@ footer{font-size:13px;color:var(--mut)}
   <fieldset id="fs-immo"><legend>Immobilier locatif</legend>
    <label class="tg"><input type="checkbox" id="on"> Inclure un achat locatif à crédit</label>
    <div class="dim"><div id="g-immo"></div>
-   <div class="s"><label for="fisc">Régime fiscal</label><select id="fisc">
-    <option value="lmnp">LMNP au réel (meublé, amortissement)</option>
-    <option value="mbic">Micro-BIC (meublé, abattement 50 %)</option>
-    <option value="mfon">Micro-foncier (nu, abattement 30 %)</option>
-    <option value="reel">Foncier au réel (nu)</option></select></div>
-   <div class="s"><label for="tmi">Tranche marginale d’imposition</label><select id="tmi">
+   <div class="s"><label for="type">Type de bien</label><select id="type">
+    <option value="ancien">Ancien (frais de notaire ≈ 8 %)</option>
+    <option value="neuf">Neuf (frais de notaire ≈ 2 à 3 %)</option></select></div>
+   <div class="s"><label for="loc">Location</label><select id="loc">
+    <option value="meuble">Meublée (LMNP)</option>
+    <option value="nu">Vide (location nue)</option></select></div>
+   <div class="s"><label for="tmi">Votre tranche d’imposition</label><select id="tmi">
     <option value="0">0 %</option><option value="11">11 %</option><option value="30">30 %</option><option value="41">41 %</option><option value="45">45 %</option></select></div>
-   <p class="note">L’apport est prélevé sur votre portefeuille boursier le jour de l’achat. Un cash-flow négatif est payé par votre épargne mensuelle, un cash-flow positif y est réinvesti.</p>
+   <p class="note">Vous entrez le prix : frais de notaire, garantie du prêt, taxe foncière, charges, crédit, impôt et régime fiscal le plus avantageux sont calculés, puis le loyer qui vous laisse le complément voulu chaque mois.</p>
+   <details class="adv"><summary>Réglages avancés, facultatifs</summary><div id="g-adv"></div>
+    <div class="s"><label for="apm">Apport</label><select id="apm">
+     <option value="frais">Les frais d’achat (conseillé)</option>
+     <option value="10">Les frais + 10 % du prix</option>
+     <option value="20">Les frais + 20 % du prix</option>
+     <option value="0">Aucun (financement à 110 %)</option></select></div>
+   </details>
    </div>
   </fieldset>
  </div>
@@ -142,6 +153,7 @@ footer{font-size:13px;color:var(--mut)}
  <div class="cols">
   <div id="immo-res">
    <div class="kv" id="kv"></div>
+   <p id="verd" class="verd"></p>
    <h3>Taux d’endettement à l’achat</h3><div class="bars" id="hcsf"></div>
    <h3>Rendement annuel de votre argent</h3><div class="bars" id="cmp"></div>
    <p class="note" style="margin-top:8px">Taux de rendement interne : apport, cash-flows mensuels et revente théorique au dernier mois, sans frais de revente ni impôt sur la plus-value.</p>
@@ -155,20 +167,31 @@ footer{font-size:13px;color:var(--mut)}
  </div>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band" id="immo-det"><div class="wrap">
+ <h2 id="dh">Le détail chiffré de votre achat</h2>
+ <div class="g3">
+  <div><h3 style="margin-top:0">Frais d’achat, payés une fois</h3><div class="dl" id="d-achat"></div></div>
+  <div><h3 style="margin-top:0">Charges et taxes, chaque année</h3><div class="dl" id="d-charges"></div></div>
+  <div><h3 style="margin-top:0">Du loyer à votre complément, chaque mois</h3><div class="bars" id="d-mois"></div><p class="note" id="d-note" style="margin-top:12px"></p></div>
+ </div>
+</div></section>
+
+<section class="band soft"><div class="wrap">
  <h2>Suggestions personnalisées</h2>
  <div class="tips" id="tips"></div>
 </div></section>
 
-<section class="band soft"><div class="wrap">
+<section class="band"><div class="wrap">
  <h2>Année par année</h2>
  <div class="scroll"><table id="tb"></table></div>
  <details><summary>Hypothèses du calcul</summary><ul>
   <li>Calcul mensuel. L’épargne vaut salaire × taux d’épargne ; le salaire progresse chaque année du taux indiqué.</li>
   <li>Le rendement boursier est capitalisé chaque mois, frais annuels déduits. Il est constant : la réalité alterne bonnes et mauvaises années.</li>
-  <li>Immobilier : prix + frais de notaire + travaux, moins l’apport, financés à crédit amortissable. Les travaux sont supposés valoriser le bien.</li>
-  <li>Loyer diminué de la vacance ; charges (taxe foncière, copropriété, assurance PNO) indexées sur l’inflation ; gestion en % du loyer.</li>
-  <li>Impôt = base imposable × (TMI + 17,2 %), sans report de déficit. LMNP réel : amortissement du bâti (85 % du prix sur 30 ans) et des travaux sur 10 ans.</li>
+  <li>Frais de notaire dans l’ancien : droits de mutation de 6,32 % (taux départemental de 5 % adopté par la plupart des départements depuis 2025, + 1,2 % communal et frais d’assiette), émoluments du notaire selon le barème réglementé avec TVA, débours forfaitaires de 1 200 € et contribution de sécurité immobilière de 0,1 %. Dans le neuf : droits réduits à 0,715 %. Hors primo-accédant.</li>
+  <li>Garantie du prêt (caution) estimée à 1 % du montant financé, frais de dossier 800 €, assurance emprunteur 0,30 % par an du capital emprunté. Meublé : mobilier de 3 % du prix (entre 4 000 et 12 000 €).</li>
+  <li>Estimations annuelles en % du prix : taxe foncière 0,55 %, charges de copropriété non récupérables 0,35 % (0,25 % dans le neuf), entretien 0,3 % (0,1 % dans le neuf), assurance PNO 0,05 % (120 € minimum) ; en meublé, 600 € de CFE et de comptabilité. Toutes indexées sur l’inflation. Assurance loyers impayés : 2,5 % du loyer. Ces montants varient fortement selon la commune : remplacez-les par vos chiffres réels dès que vous les avez.</li>
+  <li>Loyer idéal : loyer qui laisse exactement le complément voulu en moyenne la première année, après vacance, charges, crédit, assurance et impôt. Le régime fiscal retenu est celui qui demande le loyer le plus bas.</li>
+  <li>Impôt = base imposable × (TMI + 17,2 %), sans report de déficit. LMNP réel : amortissement du bâti et des frais de notaire (85 % sur 30 ans), des travaux sur 10 ans et du mobilier sur 7 ans.</li>
   <li>Taux d’endettement selon la règle du HCSF : (mensualités + autres crédits) ÷ (revenus + 70 % du loyer), plafond 35 %.</li>
   <li>Le patrimoine affiché est brut d’impôt de sortie, sauf la ligne dédiée à l’enveloppe boursière.</li>
  </ul></details>
@@ -188,28 +211,25 @@ const F=[
  ['profil','autres','Autres crédits en cours',0,3000,10,0,'€ / mois'],
  ['bourse','rdt','Rendement annuel',0,12,0.1,5,'%'],
  ['bourse','fees','Frais annuels',0,3,0.05,0.25,'%'],
- ['immo','yb','Achat dans',0,20,1,2,'ans'],
  ['immo','prix','Prix du bien',30000,1500000,5000,180000,'€'],
- ['immo','not','Frais de notaire',2,9,0.5,8,'%'],
- ['immo','trav','Travaux',0,200000,1000,10000,'€'],
- ['immo','apport','Apport',0,400000,1000,20000,'€'],
- ['immo','taux','Taux du crédit',0.5,7,0.05,3.4,'%'],
- ['immo','duree','Durée du crédit',10,25,1,25,'ans'],
- ['immo','ass','Assurance emprunteur',0,0.8,0.01,0.3,'% par an'],
- ['immo','loyer','Loyer mensuel',200,6000,10,950,'€'],
- ['immo','vac','Vacance locative',0,3,0.25,0.5,'mois / an'],
- ['immo','charges','Taxe foncière, copro, PNO',0,15000,100,2200,'€ / an'],
- ['immo','gest','Gestion locative',0,10,0.5,0,'% du loyer'],
- ['immo','revb','Revalorisation du bien',-2,5,0.1,1.5,'% par an'],
- ['immo','revl','Revalorisation des loyers',0,4,0.1,1.5,'% par an']
+ ['immo','comp','Complément d’épargne voulu',0,1500,10,100,'€ / mois'],
+ ['immo','yb','Achat dans',0,20,1,2,'ans'],
+ ['adv','taux','Taux du crédit',0.5,7,0.05,3.3,'%'],
+ ['adv','duree','Durée du crédit',10,25,1,25,'ans'],
+ ['adv','trav','Travaux',0,200000,1000,0,'€'],
+ ['adv','lm','Loyer constaté dans le quartier',0,6000,10,0,'€, 0 = inconnu'],
+ ['adv','vac','Vacance locative',0,3,0.25,0.5,'mois / an'],
+ ['adv','gest','Gestion par une agence',0,10,0.5,0,'% du loyer'],
+ ['adv','revb','Revalorisation du bien',-2,5,0.1,1.5,'% par an'],
+ ['adv','revl','Revalorisation des loyers',0,4,0.1,1.5,'% par an']
 ];
-const SEL=['env','fisc','tmi'],CHK=['on','real'],KEY='simpat-v1';
-const DEF={env:'pea',fisc:'lmnp',tmi:'30',on:true,real:false};F.forEach(f=>DEF[f[1]]=f[6]);
+const SEL=['env','type','loc','tmi','apm'],CHK=['on','real'],KEY='simpat-v1';
+const DEF={env:'pea',type:'ancien',loc:'meuble',tmi:'30',apm:'frais',on:true,real:false};F.forEach(f=>DEF[f[1]]=f[6]);
 const PRE={
  def:{},
- deb:{sal:2000,tx:10,salg:2,cap0:2000,H:30,yb:4,prix:95000,trav:5000,apport:10000,loyer:540,charges:1300,gest:0,fisc:'lmnp',tmi:'11'},
- equ:{sal:3000,tx:20,cap0:10000,H:25,yb:2,prix:180000,trav:10000,apport:20000,loyer:950,charges:2200,tmi:'30'},
- amb:{sal:4800,tx:35,salg:2.5,cap0:40000,H:20,yb:1,prix:260000,trav:25000,apport:35000,loyer:1450,charges:3200,gest:6,fisc:'lmnp',tmi:'30',duree:25}
+ deb:{sal:2000,tx:10,salg:2,cap0:2000,H:30,yb:4,prix:95000,comp:50,tmi:'11'},
+ equ:{sal:3000,tx:20,cap0:10000,H:25,yb:2,prix:180000,comp:100,tmi:'30'},
+ amb:{sal:4800,tx:35,salg:2.5,cap0:40000,H:20,yb:1,prix:260000,comp:250,gest:6,tmi:'30',apm:'10'}
 };
 const RG={lmnp:'LMNP au réel',mbic:'micro-BIC',mfon:'micro-foncier',reel:'foncier au réel'};
 const eur=v=>Math.round(v).toLocaleString('fr-FR')+' €';
@@ -219,27 +239,36 @@ const pc=(v,d=1)=>(v*100).toLocaleString('fr-FR',{maximumFractionDigits:d})+' %'
 const pmt=(L,r,n)=>{const i=r/1200,N=n*12;return i?L*i/(1-(1+i)**-N):L/N};
 const nice=x=>{const e=10**Math.floor(Math.log10(x||1)),f=x/e;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e};
 
-for(const g of['profil','bourse','immo'])$('g-'+g).innerHTML=F.filter(f=>f[0]===g).map(([,id,l,mi,ma,st,,u])=>`<div class="f"><label for="${id}">${l}</label><div class="r"><input type="range" id="${id}-r" min="${mi}" max="${ma}" step="${st}" aria-label="${l}"><span class="n"><input type="number" id="${id}" min="${mi}" step="${st}" inputmode="decimal"><i>${u}</i></span></div></div>`).join('');
+for(const g of['profil','bourse','immo','adv'])$('g-'+g).innerHTML=F.filter(f=>f[0]===g).map(([,id,l,mi,ma,st,,u])=>`<div class="f"><label for="${id}">${l}</label><div class="r"><input type="range" id="${id}-r" min="${mi}" max="${ma}" step="${st}" aria-label="${l}"><span class="n"><input type="number" id="${id}" min="${mi}" step="${st}" inputmode="decimal"><i>${u}</i></span></div></div>`).join('');
 
 function setAll(s){F.forEach(f=>{const v=s[f[1]]??DEF[f[1]];$(f[1]).value=v;$(f[1]+'-r').value=v});SEL.forEach(k=>$(k).value=s[k]??DEF[k]);CHK.forEach(k=>$(k).checked=s[k]??DEF[k])}
 function read(){const p={};F.forEach(f=>{const v=parseFloat($(f[1]).value);p[f[1]]=isNaN(v)?f[6]:v});SEL.forEach(k=>p[k]=$(k).value);CHK.forEach(k=>p[k]=$(k).checked);p.H=Math.max(1,Math.round(p.H));return p}
 
+function acq(p){
+ const P=p.prix,neuf=p.type==='neuf',dmto=P*(neuf?0.00715:0.063185);
+ let e=0,lo=0;for(const[hi,t]of[[6500,.0387],[17000,.01596],[60000,.01064],[1e15,.00799]]){if(P>lo)e+=(Math.min(P,hi)-lo)*t;lo=hi}
+ const emo=e*1.2,deb=1200,csi=Math.max(15,P*0.001),notaire=dmto+emo+deb+csi;
+ const mob=p.loc==='meuble'?Math.round(Math.min(12000,Math.max(4000,P*0.03))/100)*100:0;
+ const gar=0.01*(P+p.trav+mob),dos=800,frais=notaire+gar+dos,cost=P+p.trav+mob+frais;
+ const tf=P*0.0055,cop=P*(neuf?0.0025:0.0035),pno=Math.max(120,P*0.0005),ent=P*(neuf?0.001:0.003),mf=p.loc==='meuble'?600:0;
+ return{dmto,emo,deb,csi,notaire,mob,gar,dos,frais,cost,tf,cop,pno,ent,mf,fix:tf+cop+pno+ent+mf};
+}
 function sim(p){
- const M=p.H*12,rm=(1+(p.rdt-p.fees)/100)**(1/12)-1,tm=(+p.tmi+17.2)/100;
+ const M=p.H*12,rm=(1+(p.rdt-p.fees)/100)**(1/12)-1,tm=(+p.tmi+17.2)/100,Q=acq(p);
  const buy=p.on&&p.yb<p.H?Math.round(p.yb)*12:-1;
  let PA=p.cap0,PB=p.cap0,vers=p.cap0,crd=0,val=0,pay=0,ins=0,loan=0,cost=0,ap=0,cfY=0,cf1=null,sBuy=0,apShort=false,taxY1=0;
  const rows=[{y:0,PA,PB,vers,val:0,crd:0,cf:0,net:PB}],fl=[];
  for(let m=0;m<M;m++){
   const yr=Math.floor(m/12),s=p.sal*(1+p.salg/100)**yr,sav=s*p.tx/100;
   let cf=0;
-  if(m===buy){cost=p.prix*(1+p.not/100)+p.trav;ap=Math.min(p.apport,Math.max(PB,0),cost);apShort=ap<p.apport-1;PB-=ap;loan=cost-ap;crd=loan;pay=loan>0?pmt(loan,p.taux,p.duree):0;ins=loan*p.ass/1200;val=p.prix+p.trav;sBuy=s}
+  if(m===buy){cost=Q.cost;const w=p.apm==='0'?0:Q.frais+(p.apm==='10'?p.prix*.1:p.apm==='20'?p.prix*.2:0);ap=Math.min(w,Math.max(PB,0),cost);apShort=ap<w-1;PB-=ap;loan=cost-ap;crd=loan;pay=loan>0?pmt(loan,p.taux,p.duree):0;ins=loan*0.003/12;val=p.prix+p.trav;sBuy=s}
   if(buy>=0&&m>=buy){
    const k=m-buy,ky=Math.floor(k/12);
    const rent=p.loyer*(1+p.revl/100)**ky*(1-p.vac/12);
-   const ch=p.charges/12*(1+p.infl/100)**ky+rent*p.gest/100;
+   const ch=Q.fix/12*(1+p.infl/100)**ky+rent*(p.gest+2.5)/100;
    let it=0,mp=0;
    if(crd>0.005){it=crd*p.taux/1200;mp=pay+ins;crd=Math.max(0,crd-(pay-it))}
-   const am=p.prix*0.85/360+(ky<10?p.trav/120:0);
+   const am=(p.prix+Q.notaire)*0.85/360+(ky<10?p.trav/120:0)+(ky<7?Q.mob/84:0);
    const base=p.fisc==='mbic'?rent*0.5:p.fisc==='mfon'?rent*0.7:p.fisc==='reel'?rent-ch-it-(mp?ins:0):rent-ch-it-(mp?ins:0)-am;
    const tax=Math.max(0,base)*tm;
    cf=rent-ch-mp-tax;
@@ -254,7 +283,14 @@ function sim(p){
  if(fl.length)fl[fl.length-1]+=val-crd;
  const L=rows[rows.length-1],bought=buy>=0;
  const hc=bought?(pay+ins+p.autres)/(sBuy+0.7*p.loyer):0;
- return{rows,L,bought,pay,ins,loan,cost,ap,apShort,cf1:cf1??0,hc,fl,sBuy,taxY1,fin:bought?L.net:L.PA};
+ return{rows,L,bought,pay,ins,loan,cost,ap,apShort,cf1:cf1??0,hc,fl,sBuy,taxY1,Q,fin:bought?L.net:L.PA};
+}
+function ideal(q,t){let lo=0,hi=q.prix*0.05;for(let i=0;i<34;i++){const m=(lo+hi)/2,c=sim({...q,loyer:m,on:true,H:Math.round(q.yb)+1}).L.cf/12;if(c<t)lo=m;else hi=m}return hi}
+function plan(p){
+ const regs=p.loc==='meuble'?['lmnp','mbic']:['mfon','reel'];
+ const c=regs.map(f=>[f,ideal({...p,fisc:f},p.comp)]).sort((a,b)=>a[1]-b[1]);
+ const fisc=c[0][0];
+ return{fisc,alt:c[1],loyIdeal:c[0][1],loyEq:ideal({...p,fisc},0),loyer:p.lm>0?p.lm:c[0][1]};
 }
 function irr(f){
  if(!f.length||f.every(x=>x>=0)||f.every(x=>x<=0))return null;
@@ -269,6 +305,7 @@ let cur=null,G=null;
 function update(){
  const p=read();
  try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}
+ p.loyer=0;p.fisc='lmnp';if(p.on&&p.yb<p.H)Object.assign(p,plan(p));
  $('fs-immo').classList.toggle('off',!p.on);
  const r=sim(p);r.irr=r.bought?irr(r.fl):null;
  cur={p,r};
@@ -280,7 +317,7 @@ function hero(){
  const{p,r}=cur,L=r.L,d=v=>dv(p,v,p.H);
  $('hl').textContent=`Patrimoine net dans ${p.H} ans`+(p.real?', en euros d’aujourd’hui':'');
  $('big').textContent=eur(d(r.fin));
- $('hsub').textContent=r.bought?`Bourse + un bien locatif acheté dans ${p.yb} an${p.yb>1?'s':''}. Avec la bourse seule : ${eur(d(L.PA))}, soit ${sg(d(r.fin-L.PA))} pour la stratégie avec immobilier.`
+ $('hsub').textContent=r.bought?`Bourse + un bien de ${eur(p.prix)} acheté dans ${p.yb} an${p.yb>1?'s':''} et loué ${eur(p.loyer)} par mois. Avec la bourse seule : ${eur(d(L.PA))}, soit ${sg(d(r.fin-L.PA))} pour la stratégie avec immobilier.`
   :p.on?`L’achat immobilier tombe après l’horizon choisi : résultat 100 % bourse.`
   :`100 % bourse, intérêts composés à ${pc((p.rdt-p.fees)/100,2)} par an net de frais.`;
  const k=[['Épargne mensuelle aujourd’hui',eur(p.sal*p.tx/100)],['Total versé sur la période',eur(d(L.vers))],['Gagné grâce aux intérêts (bourse seule)',eur(d(L.PA-L.vers))],['Revenu passif possible, règle des 4 %',eur(d(r.fin)*0.04/12)+' / mois']];
@@ -327,25 +364,59 @@ const bar=(lab,parts,txt,max)=>`<div class="br"><span>${lab}</span><div class="t
 
 function results(){
  const{p,r}=cur,L=r.L,d=v=>dv(p,v,p.H),bR=(p.rdt-p.fees)/100;
- $('immo-res').style.display=r.bought?'':'none';
+ $('immo-res').style.display=r.bought?'':'none';$('immo-det').style.display=r.bought?'':'none';
  if(r.bought){
-  const gap=r.fin-L.PA;
-  $('rh').textContent=gap>=0?`Le levier immobilier ajoute ${eur(d(gap))} à ${p.H} ans`:`À ces conditions, la bourse seule fait mieux de ${eur(d(-gap))}`;
-  const rb=p.loyer*12/p.prix,rn=(p.loyer*12*(1-p.vac/12)*(1-p.gest/100)-p.charges)/r.cost;
+  const Q=r.Q,y=p.loyIdeal*12/p.prix,mkt=p.lm>0,cm=r.rows[Math.round(p.yb)+1].cf/12;
+  $('rh').textContent=mkt?`Au loyer du quartier (${eur(p.lm)}), ce bien vous laisse ${sg(cm)} par mois`:`Pour gagner ${eur(p.comp)} de plus par mois, louez ce bien ${eur(p.loyIdeal)}`;
   const kv=[
-   ['Coût total du projet',eur(r.cost),'prix, notaire et travaux'],
-   ['Emprunt',eur(r.loan),r.apShort?`apport limité à ${eur(r.ap)} : portefeuille insuffisant`:`apport ${eur(r.ap)}`],
-   ['Mensualité',eur(r.pay+r.ins),`dont assurance ${eur(r.ins)}`],
-   ['Cash-flow mensuel, 1re année',sg(r.cf1),r.cf1<0?'effort d’épargne, impôt inclus':'autofinancé, impôt inclus'],
-   ['Rendement brut',pc(rb),'loyer annuel ÷ prix'],
-   ['Rendement net de charges',pc(rn),'avant crédit et impôt'],
-   ['Effet de levier',r.ap>0?'× '+(r.cost/r.ap).toLocaleString('fr-FR',{maximumFractionDigits:1}):'100 % financé','valeur contrôlée par euro d’apport'],
-   ['Impôt locatif, 1re année',eur(r.taxY1),RG[p.fisc]+', TMI '+p.tmi+' %']
+   ['Loyer idéal, par mois',eur(p.loyIdeal),`complément de ${eur(p.comp)} par mois, impôt payé`],
+   ['Loyer d’équilibre, par mois',eur(p.loyEq),'le bien se paie seul, sans complément'],
+   ['Rendement brut demandé',pc(y),'loyer idéal sur 12 mois ÷ prix'],
+   ['Mensualité',eur(r.pay+r.ins),`${eur(r.loan)} empruntés sur ${p.duree} ans à ${pc(p.taux/100,2)}, assurance incluse`],
+   ['Apport',eur(r.ap),r.apShort?'limité par votre portefeuille à la date d’achat':'pris sur votre portefeuille boursier'],
+   ['Régime fiscal retenu',RG[p.fisc],`le moins cher avec une TMI de ${p.tmi} %`]
   ];
+  if(mkt)kv.push(['Loyer du quartier, par mois',eur(p.lm),`complément réel ${sg(cm)} par mois`]);
   $('kv').innerHTML=kv.map(([a,b,c])=>`<div>${a}<b>${b}</b><span>${c}</span></div>`).join('');
+  $('verd').innerHTML=(y<=0.055?`<b>Loyer réaliste.</b> ${pc(y)} de rendement brut se trouve dans la plupart des villes moyennes et dans beaucoup de grandes villes.`:y<=0.075?`<b>Loyer ambitieux.</b> ${pc(y)} brut s’obtient surtout en petite surface meublée, en ville moyenne ou en colocation.`:`<b>Loyer difficile à obtenir.</b> Au-delà de 7,5 % brut, peu de biens trouvent preneur hors petites villes ou colocation. Baissez le prix visé ou le complément, ou augmentez l’apport.`)+` Vérifiez les annonces du quartier et l’encadrement des loyers s’il s’applique dans votre ville.`;
   $('hcsf').innerHTML=`<div class="br"><span>Vous</span><div class="tr"><span style="width:${Math.min(100,r.hc/0.5*100)}%"></span><i class="mk" style="left:70%" data-t="35 % max"></i></div><b>${pc(r.hc)}</b></div>`;
   const ir=r.irr,mxr=Math.max(bR,ir??0,0.01);
   $('cmp').innerHTML=bar('Immobilier avec levier',[[ir??mxr,'']],ir==null?'très élevé':pc(ir),mxr)+bar('Bourse',[[bR,'m']],pc(bR),mxr);
+  const dl=(rows)=>rows.filter(x=>x[1]>0||x[3]).map(([a,v,n,t])=>`<div${t?' class="t"':''}><span>${a}${n?`<small>${n}</small>`:''}</span><span>${eur(v)}</span></div>`).join('');
+  $('dh').textContent=`Frais de notaire : ${eur(Q.notaire)}, soit ${pc(Q.notaire/p.prix)} du prix`;
+  $('d-achat').innerHTML=dl([
+   ['Prix du bien',p.prix],
+   ['Droits de mutation',Q.dmto,p.type==='neuf'?'taxe de publicité foncière, 0,715 %':'taxes départementale et communale, 6,32 %'],
+   ['Émoluments du notaire',Q.emo,'barème réglementé, TVA incluse'],
+   ['Débours et formalités',Q.deb,'cadastre, hypothèques, documents'],
+   ['Contribution de sécurité immobilière',Q.csi,'0,1 % du prix'],
+   ['Frais de notaire',Q.notaire,'',1],
+   ['Mobilier',Q.mob,'location meublée'],
+   ['Travaux',p.trav],
+   ['Garantie du prêt',Q.gar,'caution, environ 1 % du financement'],
+   ['Frais de dossier bancaire',Q.dos],
+   ['Coût total de l’opération',Q.cost,'',1],
+   ['Apport',r.ap,'les frais, payés de votre poche'],
+   ['Emprunt',r.loan,'',1]
+  ]);
+  const gl=p.loyer*12*(1-p.vac/12)*0.025,ga=p.loyer*12*(1-p.vac/12)*p.gest/100,ti=r.taxY1;
+  $('d-charges').innerHTML=dl([
+   ['Taxe foncière',Q.tf,'estimation, 0,55 % du prix'],
+   ['Copropriété non récupérable',Q.cop,'gros entretien, syndic, part non refacturable'],
+   ['Entretien et petites réparations',Q.ent],
+   ['Assurance propriétaire non occupant',Q.pno],
+   ['CFE et comptabilité',Q.mf,'obligatoires en meublé au réel'],
+   ['Assurance loyers impayés',gl,'2,5 % des loyers'],
+   ['Gestion par une agence',ga],
+   ['Assurance emprunteur',r.ins*12,'0,30 % du capital emprunté'],
+   ['Impôt sur les loyers, 1re année',ti,`${RG[p.fisc]}, TMI ${p.tmi} % + 17,2 % de prélèvements sociaux`,],
+   ['Total par an',Q.fix+gl+ga+r.ins*12+ti,'',1]
+  ]);
+  const rn=p.loyer*(1-p.vac/12),vl=p.loyer*p.vac/12,chm=Q.fix/12+rn*(p.gest+2.5)/100,tm=ti/12,cpl=rn-chm-r.pay-r.ins-tm;
+  const W=[['Loyer',p.loyer,'',''],['Vacance',-vl,''],['Charges et taxes',-chm,''],['Crédit et assurance',-(r.pay+r.ins),''],['Impôt',-tm,''],['Votre complément',cpl,'m']];
+  $('d-mois').innerHTML=W.map(([a,v,c])=>bar(a,[[Math.abs(v),c]],(v<0?'−':'')+eur(Math.abs(v)),p.loyer)).join('');
+  const ky=r.rows.find(o=>o.val&&o.crd===0);
+  $('d-note').textContent=`Moyenne de la 1re année. Les loyers montent de ${pc(p.revl/100)} par an`+(ky?` ; une fois le crédit remboursé (année ${ky.y}), le complément passe à environ ${eur(ky.cf/12)} par mois.`:'.');
  }else $('rh').textContent=`Vos intérêts composés pèsent ${pc((L.PA-L.vers)/L.PA,0)} du capital final`;
  const comp=r.bought?[['Portefeuille boursier',L.PB],['Bien immobilier',L.val],['Dette restante',-L.crd],['Patrimoine net',L.net]]:[['Portefeuille boursier',L.PA]];
  const mc=Math.max(...comp.map(c=>Math.abs(c[1])),1);
@@ -378,23 +449,21 @@ function tips(){
  T.push(['Fiscalité','Choisissez la bonne enveloppe',et]);
  if(r.bought){
   const perE=(r.pay+r.ins)/Math.max(r.loan,1),maxM=0.35*(r.sBuy+0.7*p.loyer)-p.autres,lmax=r.loan>0?maxM/perE:0;
-  if(r.hc>0.35)T.push(['Banque','Votre dossier dépasse 35 %',`Taux d’endettement de ${pc(r.hc)} : la banque refusera probablement. Emprunt maximal ≈ <b>${eur(lmax)}</b> à ces conditions, soit un bien d’environ ${eur((lmax+r.ap-p.trav)/(1+p.not/100))} avec votre apport et vos travaux.`]);
-  else T.push(['Banque','Votre capacité d’emprunt',`Avec ${pc(r.hc)} d’endettement, il vous reste de la marge : emprunt possible jusqu’à ≈ <b>${eur(lmax)}</b> sur ${p.duree} ans. Ne l’utilisez pas en entier : gardez une marge pour un second projet.`]);
-  const eq=(r.pay+r.ins+p.charges/12)/((1-p.vac/12)*(1-p.gest/100));
-  if(r.cf1<0)T.push(['Cash-flow',`Effort de ${eur(-r.cf1)} par mois`,`Cela représente ${pc(-r.cf1/sav,0)} de votre épargne mensuelle`+(-r.cf1>sav?' : <b>plus que ce que vous épargnez</b>, le projet ponctionnerait votre portefeuille.':', le reste continue d’aller en bourse.')+` Loyer d’équilibre hors impôt : ≈ <b>${eur(eq)}</b>. Pistes : négocier le prix, louer meublé, colocation, crédit sur 25 ans.`]);
-  else T.push(['Cash-flow','Le bien s’autofinance',`Cash-flow de ${sg(r.cf1)} par mois après impôt : le locataire rembourse le crédit et l’excédent est réinvesti en bourse chaque mois.`]);
+  if(r.hc>0.35)T.push(['Banque','Votre dossier dépasse 35 %',`Taux d’endettement de ${pc(r.hc)} : la banque refusera probablement. Emprunt maximal ≈ <b>${eur(lmax)}</b> à ces conditions : visez un bien moins cher.`]);
+  else T.push(['Banque','Votre capacité d’emprunt',`Avec ${pc(r.hc)} d’endettement, il vous reste de la marge : emprunt possible jusqu’à ≈ <b>${eur(lmax)}</b> sur ${p.duree} ans. Gardez-en une partie pour un second projet.`]);
+  if(p.lm>0&&p.lm<p.loyIdeal)T.push(['Loyer','Le quartier ne suffit pas',`Il manque ${eur(p.loyIdeal-p.lm)} par mois au loyer du quartier pour atteindre votre complément. Négociez le prix d’environ ${eur((p.loyIdeal-p.lm)/(p.loyIdeal/p.prix))}, ou passez en meublé ou en colocation.`]);
+  else if(!p.lm)T.push(['Loyer','Comparez avec le marché',`Relevez 5 à 10 annonces de biens comparables dans le quartier et entrez le loyer moyen dans les réglages avancés : le simulateur recalculera votre complément réel.`]);
+  const altAp=p.apm==='20'?'frais':'20',pa=plan({...p,apm:altAp});
+  T.push(['Apport',altAp==='20'?'Un apport plus fort baisse le loyer':'Un apport plus faible exige plus de loyer',`Avec un apport « ${$('apm').querySelector(`[value="${altAp}"]`).textContent.toLowerCase()} », le loyer idéal passe de ${eur(p.loyIdeal)} à <b>${eur(pa.loyIdeal)}</b>. En contrepartie, cet argent ne travaille plus en bourse.`]);
+  const ol=p.loc==='meuble'?'nu':'meuble',po=plan({...p,loc:ol});
+  T.push(['Fiscalité locative',`${RG[p.fisc]} : le moins cher pour vous`,`Il demande ${eur(p.alt[1]-p.loyIdeal)} de loyer de moins que le ${RG[p.alt[0]]}. En location ${ol==='nu'?'vide':'meublée'}, le loyer idéal serait de ${eur(po.loyIdeal)} avec le ${RG[po.fisc]}.`+(p.loc==='meuble'?' Le meublé se loue en général 10 à 20 % plus cher.':'')]);
   const ir=r.irr,bR=(p.rdt-p.fees)/100;
-  T.push(['Levier','Immobilier ou bourse ?',ir==null?'Sans apport ni effort, le rendement de vos fonds propres est très élevé : c’est l’effet de levier à son maximum, avec un risque porté par la dette.':ir>bR?`Votre apport rapporte ≈ <b>${pc(ir)}</b> par an grâce au crédit, contre ${pc(bR)} en bourse. Le levier fonctionne tant que la revalorisation du bien et les loyers couvrent le coût du crédit (${pc(p.taux/100,2)}).`:`Votre apport ne rapporte que ≈ ${pc(ir)} par an, moins que les ${pc(bR)} de la bourse. Le levier ne compense pas le coût du crédit ou des charges : revoyez le prix, le loyer ou la fiscalité.`]);
-  const regs=Object.keys(RG).map(k=>[k,f({fisc:k}).fin]).sort((a,b)=>b[1]-a[1]);
-  if(regs[0][0]!==p.fisc)T.push(['Fiscalité locative',`Passez en ${RG[regs[0][0]]}`,`Par rapport au ${RG[p.fisc]}, ce régime ajouterait <b>${d(regs[0][1]-fin)}</b> à votre patrimoine final avec une TMI de ${p.tmi} %.`+(regs[0][0]==='lmnp'||regs[0][0]==='mbic'?' Il suppose une location meublée.':'')]);
-  else T.push(['Fiscalité locative',`Le ${RG[p.fisc]} est le bon choix`,`Parmi les quatre régimes simulés, c’est celui qui laisse le plus de patrimoine avec une TMI de ${p.tmi} %.`]);
+  T.push(['Levier','Immobilier ou bourse ?',ir==null?'Sans apport ni effort, le rendement de vos fonds propres est très élevé : c’est l’effet de levier à son maximum, avec un risque porté par la dette.':ir>bR?`Votre apport rapporte ≈ <b>${pc(ir)}</b> par an grâce au crédit, contre ${pc(bR)} en bourse : le levier fonctionne.`:`Votre apport ne rapporte que ≈ ${pc(ir)} par an, moins que les ${pc(bR)} de la bourse : le bien coûte trop cher pour ce qu’il rapporte.`]);
   const ok=q=>{const s=f(q);return s.bought&&s.hc<=0.35&&!s.apShort?s:null};
-  const ap=[0,.05,.1,.15,.2,.3,.5].map(x=>Math.round(r.cost*x/1000)*1000).map(a=>[a,ok({apport:a})]).filter(x=>x[1]).sort((a,b)=>b[1].fin-a[1].fin)[0];
-  if(ap&&Math.abs(ap[0]-r.ap)>=1000&&ap[1].fin-fin>500)T.push(['Apport',`Apport optimal ≈ ${eur(ap[0])}`,`Mettre ${eur(ap[0])} au lieu de ${eur(r.ap)} donnerait <b>${d(ap[1].fin-fin)}</b> de plus, endettement sous 35 %. `+(ap[0]<r.ap?'Votre argent travaille mieux en bourse qu’à rembourser un crédit à ce taux.':'Le crédit coûte plus cher que ce que rapporte la bourse : mieux vaut emprunter moins.')]);
   const yb=[];for(let y=0;y<=Math.min(10,p.H-1);y++){const s=ok({yb:y});if(s)yb.push([y,s.fin])}
   yb.sort((a,b)=>b[1]-a[1]);
-  if(yb.length&&yb[0][0]!==Math.round(p.yb)&&yb[0][1]-fin>500)T.push(['Calendrier',`Achetez dans ${yb[0][0]} an${yb[0][0]>1?'s':''}`,`Plutôt que dans ${p.yb} an${p.yb>1?'s':''} : <b>${d(yb[0][1]-fin)}</b> de plus à ${p.H} ans, tout en respectant la règle des 35 % et votre apport.`]);
- }else if(!p.on)T.push(['Immobilier','Testez l’effet de levier',`Cochez « Inclure un achat locatif » : avec votre salaire, une mensualité jusqu’à ${eur(0.35*p.sal-p.autres)} reste dans la règle des 35 %. Le simulateur cherche ensuite l’apport, la date d’achat et le régime fiscal les plus efficaces.`]);
+  if(yb.length&&yb[0][0]!==Math.round(p.yb)&&yb[0][1]-fin>500)T.push(['Calendrier',`Achetez dans ${yb[0][0]} an${yb[0][0]>1?'s':''}`,`Plutôt que dans ${p.yb} an${p.yb>1?'s':''} : <b>${d(yb[0][1]-fin)}</b> de plus à ${p.H} ans, endettement sous 35 % et apport disponible.`]);
+ }else if(!p.on)T.push(['Immobilier','Testez l’effet de levier',`Cochez « Inclure un achat locatif » : avec votre salaire, une mensualité jusqu’à ${eur(0.35*p.sal-p.autres)} reste dans la règle des 35 %. Entrez juste le prix d’un bien : le simulateur calcule frais, taxes et loyer idéal.`]);
  T.push(['Sortie','Vivre de son patrimoine',`La règle des 4 % suggère qu’un retrait de ${d(fin*0.04/12)} par mois est tenable sur 30 ans environ, avec ce patrimoine final. Pour viser un revenu, ajustez taux d’épargne et horizon jusqu’à atteindre le montant voulu.`]);
  $('tips').innerHTML=T.map(([k,h,t])=>`<article><span class="k">${k}</span><h3>${h}</h3><p>${t}</p></article>`).join('');
 }
