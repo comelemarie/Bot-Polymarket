@@ -10,6 +10,7 @@ t=lambda b:max(0,T0+b*BEAT)
 def rng(n): a,b=B[n]; return range(int(np.ceil(t(a)*12-1e-6)) if a else 0,int(np.ceil(t(b)*12-1e-6)))
 def one(a):
     src,n,i,dst=a; im=Image.open(f'{src}/p{n:02d}/{i:05d}.png').convert('RGB')
+    if n==28: im=Image.fromarray((np.clip((np.asarray(im,dtype=np.float32)/255)**.68*1.12,0,1)*255).astype('uint8'))   # nuit relevée, lisible sur téléphone
     if n==28 and i-rng(28)[0]<9:                       # seul fondu du film
         l=rng(27)[-1]; im=Image.blend(Image.open(f'{src}/p27/{l:05d}.png').convert('RGB'),im,(i-rng(28)[0]+1)/10)
     if n==24:                                          # flash-back sépia, halo
