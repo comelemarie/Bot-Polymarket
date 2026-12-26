@@ -44,7 +44,7 @@ def run(n,out,step=None,w=W,h=H,spp=3,part=(0,1)):
     for i in fr[part[0]::part[1]]:
         p=f'{out}/p{n:02d}/{i:05d}.png'
         if os.path.exists(p) and not step: continue
-        t=i/FPS; r=up(t,beat(t))
+        t=i/FPS; up(t,beat(t)); r=up(t,beat(t))  # 2 passes : la pluie dépend de la caméra
         if r=='noir':
             from PIL import Image; Image.new('RGB',(w,h)).save(p)
         else: bpy.context.scene.cycles.seed=7; bpy.context.scene.render.filepath=p+'.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.png',p)

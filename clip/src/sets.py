@@ -92,11 +92,15 @@ def sky(mode):
     nt.links.new(tc.outputs['Object'],n.inputs['Vector']); nt.links.new(n.outputs[0],r.inputs[0]); nt.links.new(r.outputs[0],I['Emission Color']); I['Emission Strength'].default_value=.55; return m
 def rainm(): return mat('rain','#a9c0e0',.2,emit=.35,alpha=.30)
 class Rain:
-    def __init__(s,n=700,x=(-2.2,2.2),y=(-1.9,5),z=4.2,L=.16,seed=3,r=.0014):
+    def __init__(s,n=700,x=(-2.2,2.2),y=(-1.9,5),z=4.2,L=.16,seed=3,r=.0014,pres=1.15):
+        s.pres=pres
         g=random.Random(seed); s.p=np.array([(g.uniform(*x),g.uniform(*y),g.uniform(0,z),g.uniform(.8,1.25)) for _ in range(n)]); s.z=z; s.L=L;s.r=r
         s.o=mesh('rain',[(0,0,0)]*(n*4),[(4*i,4*i+1,4*i+2,4*i+3) for i in range(n)],rainm()); s.o.visible_shadow=False; s.set(0)
     def set(s,t,sp=6.5,wind=.10):
-        z=(s.p[:,2]-t*sp*s.p[:,3])%s.z; x,y=s.p[:,0],s.p[:,1]; r=s.r; v=np.zeros((len(z),4,3)); L=s.L
+        z=(s.p[:,2]-t*sp*s.p[:,3])%s.z; x,y=s.p[:,0],s.p[:,1]; r=s.r; c=bpy.context.scene.camera
+        if c: # pas de goutte géante devant l'objectif
+            q=c.location; z=np.where((x-q.x)**2+(y-q.y)**2<s.pres**2,-9,z)
+        v=np.zeros((len(z),4,3)); L=s.L
         for i,(dx,dz) in enumerate(((-r,0),(r,0),(r,L),(-r,L))): v[:,i,0]=x+dx+dz*wind; v[:,i,1]=y; v[:,i,2]=z+dz
         s.o.data.vertices.foreach_set('co',v.astype(np.float32).ravel()); s.o.data.update()
 def street(mode='rain'):

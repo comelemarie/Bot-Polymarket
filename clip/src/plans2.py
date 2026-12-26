@@ -218,8 +218,8 @@ def p19():
     def up(t,b):
         meteo(d,t); c=(b-216)/2.2; y=2.55-c*walk(f,c,hr=(.225,.02,.60+.0),hl=(-.21,-.03+.06*math.sin(2*math.pi*c),.55),head=(.20,.0+.10*math.sin(t*.6),.06*math.sin(2*math.pi*c))); f.place((-.35,y,0),0); f.eye('E7',gain=.8+.4*vox(t)); v.location=(.262,-.02,.66); v.rotation_euler=(0,R(84),0)
         W_=lambda q:.05*math.sin(q*6.0)+.03*math.sin(q*13); f.cable([(-.35,y+.16,.05)]+[(-.35+W_(y+.3*j),y+.12+.17*j,.0075) for j in range(1,6)],(.2,1,0)); fill.location=(.9,y-.4,1.2); look(fill,(-.35,y,.4))
-        if 224<=b<228: cam((-.22,y-1.55,.30),(-.33,y,.47),45,3.5,(-.35,y-.1,.6))
-        else: cam((1.22,y-.10,.50),(-.35,y+.12,.44),33,4.5,(-.35,y,.5))
+        if 224<=b<228: cam((-.22,y-1.62,.32),(-.33,y,.52),43,3.5,(-.35,y-.1,.6))
+        else: cam((1.22,y-.10,.52),(-.35,y+.12,.50),31,4.5,(-.35,y,.5))
     return up
 def affiche(d,g):
     im=d._image; W_,H_=im.size; ink=(40,30,34)

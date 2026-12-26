@@ -96,7 +96,7 @@ def p29():
     fr=Figure('human',scale=.9,cloth=lav,skin='#a87350',hat='#e8b51e',hair='#1a1310'); fr.place((-.12,-.96,-1.235),math.pi); fr.pose(pel=(0,0,.72),lean=(.28,0),head=(.34,.10,.0),hl=(-.3,-.1,.9),hr=(.3,-.1,.9))
     fr.o['armr'].hide_render=fr.o['arml'].hide_render=True
     for n in('cuffl','cuffr','handl','handr','thumbl','thumbr'): fr.o[n].hide_render=True
-    area((.5,.7,.7),(0,0,.03),.5,'#ffe2c4',9); area((-.7,-.9,1.0),(0,-.3,.2),.8,'#86a8e8',22); R_=Rain(260,(-1.2,1.4),(-2.6,-.9),2.4,.12,8,.0016); R_.o.location.z=-.6
+    area((.5,.7,.7),(0,0,.03),.5,'#ffe2c4',9); area((-.7,-.9,1.0),(0,-.3,.2),.8,'#86a8e8',22); R_=Rain(260,(-1.2,1.4),(-2.6,-.9),2.4,.12,8,.0016,pres=0); R_.o.location.z=-.6
     def up(t,b):
         R_.set(t); x=keys(b,[(346,.055),(352.6,.055),(354.8,.012),(355.4,.012),(356,-.036)]); G.location=(x,.008,.003+.002*wob(t)); G.rotation_euler=(.03*wob(t*.8),0,0)
         w=ss(b,346,347)*(1-ss(b,351.4,352.4)); s=math.sin(math.pi*(b-346)); away=1-(1-ss(b,351.4,352.8)); [setattr(o,'hide_render',b>353.1) for o in G2.children_recursive]; G2.location=(-.040+.011*s-.0*away,.026+.10*away,.012+.004*abs(s)+.15*away); G2.rotation_euler=(.12*s,.15*s,0)
