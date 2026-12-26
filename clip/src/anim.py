@@ -38,7 +38,7 @@ def plan(n,b0,b1):
     return d
 def frames(n):
     b0,b1,_=PLANS[n]; a=math.ceil(time_of(b0)*FPS-1e-6) if b0>0 else 0; return range(a,math.ceil(time_of(b1)*FPS-1e-6))
-def run(n,out,step=None,w=W,h=H,spp=6,part=(0,1)):
+def run(n,out,step=None,w=W,h=H,spp=3,part=(0,1)):
     reset(w,h,spp); b0,b1,f=PLANS[n]; up=f(); os.makedirs(f'{out}/p{n:02d}',exist_ok=True); fr=list(frames(n))
     if step: fr=[fr[min(len(fr)-1,int((len(fr)-1)*k/(step-1)))] for k in range(step)]
     for i in fr[part[0]::part[1]]:

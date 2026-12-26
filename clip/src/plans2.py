@@ -224,16 +224,16 @@ def p19():
 def affiche(d,g):
     im=d._image; W_,H_=im.size; ink=(40,30,34)
     for i in range(0,H_,3): d.line([(0,i),(W_,i)],fill=tuple(int(c-g.uniform(0,7)) for c in(236,226,206)))
-    j=lambda p:[(x+g.uniform(-3,3),y+g.uniform(-3,3)) for x,y in p]; o=headoutline(); s=900; cx,cy=W_/2,360
+    j=lambda p:[(x+g.uniform(-3,3),y+g.uniform(-3,3)) for x,y in p]; o=headoutline(); s=860; cx,cy=W_/2,425
     for _ in range(3): d.line(j([(cx+x*s,cy-y*s) for x,y in o]+[(cx+o[0][0]*s,cy-o[0][1]*s)]),fill=(150,40,52),width=7)
     for sg in(-1,1):
         for _ in range(2): d.ellipse([cx+sg*94-42+g.uniform(-3,3),cy+56-42,cx+sg*94+42,cy+56+42+g.uniform(-3,3)],outline=ink,width=7)
     for _ in range(2):
         d.arc([cx-300,cy-250,cx+300,cy+260],195,345,fill=(200,96,30),width=14); d.line(j([(cx-70,cy+190),(cx-150,cy+330),(cx-120,cy+440),(cx+120,cy+440),(cx+150,cy+330),(cx+70,cy+190)]),fill=ink,width=7); d.line(j([(cx-60,cy+440),(cx-70,cy+560),(cx,cy+470),(cx+70,cy+560),(cx+60,cy+440)]),fill=ink,width=7)
-    handtext(d,cx,42,'BOT RECHERCHÉ',78,ink,g,2)
+    handtext(d,cx,48,'BOT RECHERCHÉ',70,ink,g,2)
 @plan(20,232,242)
 def p20():
-    d=rue('rain',cable=False,phones=R(20)); f=d['f']; m=texmat('affiche',texture('affiche',affiche,(760,1000)),.75); bw=mat('palissade','#2c211b',.8,noise=.35,nscale=8,bump=.3,bscale=30); G=empty('pan',(-.20,-1.75,.70)); 
+    d=rue('rain',cable=False,phones=R(20)); f=d['f']; f.cab.hide_render=True; [setattr(o,'hide_render',True) for o in f.plug.children]; m=texmat('affiche',texture('affiche',affiche,(760,1000)),.75); bw=mat('palissade','#2c211b',.8,noise=.35,nscale=8,bump=.3,bscale=30); G=empty('pan',(-.20,-1.75,.70)); 
     for i in range(5): box((.115,.03,1.6),(-.33+.12*i,.03,0),bw,G,bev=.004)
     N=14; o=card(.33,.434,m,G,N,N); base=[v.co.copy() for v in o.data.vertices]; tp=mat('scotch','#e8b51e',.5,alpha=.92)
     for x,z,a in((-.15,.205,.7),(.15,.205,-.7),(-.15,-.205,-.7)): box((.075,.002,.024),(x,-.004,z),tp,G,bev=0,rot=(0,a,0))
@@ -242,7 +242,7 @@ def p20():
         meteo(d,t); k=ss(b,233,241); a=(.5+.5*k)*(1+.18*math.sin(t*9))
         vs=[]
         for q in base: u=max(0,((q.x/.33+.5)+(.5-q.z/.434))-1.15+.45*(1-k))/.85; u=min(1,u); vs.append((q.x-.055*a*u*u,-.002-.13*a*u**1.6,q.z+.075*a*u*u))
-        setverts(o,vs); c=(b-232)/2.2; x=1.15-1.75*(b-232)/10; f.place((x,-.35,0),R(-90)); walk(f,c*1.25,hr=(.225,.02,.60)); f.eye('E7'); v.location=(.262,-.02,.66); v.rotation_euler=(0,R(84),0); cam((.02,-2.72,.72),(-.045,-1.75,.70),46,2.0,(-.2,-1.76,.7))
+        setverts(o,vs); c=(b-232)/2.2; x=1.15-1.75*(b-232)/10; f.place((x,-.35,0),R(-90)); walk(f,c*1.25,hr=(.225,.02,.60)); f.eye('E7'); v.location=(.262,-.02,.66); v.rotation_euler=(0,R(84),0); cam((.02,-2.78,.735),(-.045,-1.75,.735),46,2.0,(-.2,-1.76,.7))
     return up
 @plan(21,242,250)
 def p21():
@@ -357,7 +357,7 @@ def p31():
     return up
 @plan(32,386,396)
 def p32():
-    d=rue('rain',0,dict(),'E11',phones=R(18)); f=d['f']; dr=Drops(30,.007); G=random.Random(2); Lm=[mat('bk%d'%i,c,.4,emit=5) for i,c in enumerate(('#ffb14a','#7dc4ff','#7dff9a','#ff7a5a'))]
+    d=rue('rain',0,dict(),'E11',phones=R(18)); f=d['f']; bandouliere(f); dr=Drops(30,.007); G=random.Random(2); Lm=[mat('bk%d'%i,c,.4,emit=5) for i,c in enumerate(('#ffb14a','#7dc4ff','#7dff9a','#ff7a5a'))]
     for i in range(46): ball(G.uniform(.02,.045),(G.uniform(-1.9,1.9),G.uniform(3.5,8.5),G.uniform(.15,2.8)),Lm[i%4],n=10)
     area((-.7,-1.3,1.1),(0,0,.7),.5,'#dbe6ff',11)
     def up(t,b):
@@ -393,7 +393,7 @@ def fete(E=1):
     return [point((x,y,1.7),c,E*34,.25) for x,y,c in((-1.2,1.6,'#ff5a8a'),(1.2,2.2,'#40c0ff'),(-1.0,3.6,'#ffb040'),(1.0,4.4,'#7dff9a'))]
 @plan(33,396,412)
 def p33():
-    d=rue('after',0,dict(),'E11',phones=0,cable=False); f=d['f']; L=foule(35); br=brume(); pt=fete(); sm=Rain(260,(-1.6,1.6),(-2,3),4.2,.12); area((-.6,-2.2,1.2),(0,0,.5),.8,'#cfe0ff',16); v=hug(f); v.location=(.262,-.02,.66); v.rotation_euler=(0,R(84),0)
+    d=rue('after',0,dict(),'E11',phones=0,cable=False); f=d['f']; bandouliere(f); L=foule(35); br=brume(); pt=fete(); sm=Rain(260,(-1.6,1.6),(-2,3),4.2,.12); area((-.6,-2.2,1.2),(0,0,.5),.8,'#cfe0ff',16); v=hug(f); v.location=(.262,-.02,.66); v.rotation_euler=(0,R(84),0)
     def up(t,b):
         sm.set(t,4); c=(b-396)/2; s=walk(f,c,s=.15,sad=-.2,hr=(.225,.02,.60),hl=(-.23,-.05+.10*math.sin(2*math.pi*c),.58),head=(-.04,0,.03*math.sin(2*math.pi*c))); y=1.1-c*s*.62; f.place((0,y,0)); f.eye('E11',gain=.85+.3*hit(b)); anime(L,t,b,y,1); br(t,y)
         for i,p in enumerate(pt): p.data.energy=34*(.4+.8*hit(b+i/4,3)); p.location.y=(1.6,2.2,3.6,4.4)[i]+y
@@ -432,7 +432,7 @@ def p34():
     return up
 @plan(35,428,444)
 def p35():
-    d=rue('after',0,dict(),'E11',phones=0); f=d['f']; d['rain']=Rain(); d['sp']=Splash(); L=foule(40); br=brume(5,1.3,1.0,.13); pt=fete(1.2); area((-.8,-1.8,1.1),(0,0,.5),.7,'#ffe2cc',14); rm=rainm(); v=vinyl((0,0,0),.095); v.parent=f.root; v.scale=(1/.6,)*3
+    d=rue('after',0,dict(),'E11',phones=0); f=d['f']; bandouliere(f); d['rain']=Rain(); d['sp']=Splash(); L=foule(40); br=brume(5,1.3,1.0,.13); pt=fete(1.2); area((-.8,-1.8,1.1),(0,0,.5),.7,'#ffe2cc',14); rm=rainm(); v=vinyl((0,0,0),.095); v.parent=f.root; v.scale=(1/.6,)*3
     def up(t,b):
         a=1-ss(b,428.5,432.5); bsdf(rm).inputs['Alpha'].default_value=.30*a; d['rain'].o.hide_render=d['sp'].o.hide_render=a<=.01; meteo(d,t); anime(L,t,b); br(t); n=nod(b); w=vox(t); s=math.sin(math.pi*b/2)
         f.pose(pel=(.02*s,0,.51-.025*n),lean=(.05-.10*w,.07*s),head=(-.12*w+.08*n,.12*s,.05*math.sin(math.pi*b)),hl=mix((-.30,-.18,.70),(-.36,-.20,1.12),.5+.5*s),hr=(.225,.0,.62),fl=(-.13,0,.09),fr=(.13,0,.09)); v.location=(.262,-.02,.68); v.rotation_euler=(0,R(84),0); f.eye('E11',gain=.65+.6*w+.2*hit(b))

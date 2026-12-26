@@ -16,6 +16,10 @@ def rue(mode='rain',rz=0,pose=None,eye='E5',cable=True,phones=R(14)):
     d=street(mode); f=Figure(); f.place((0,0,0),rz); f.phones(phones); f.pose(**(pose or {})); f.eye(eye); d['f']=f; d['sp']=Splash() if mode!='after' else None
     if cable: f.cable([(.10,.25,.02),(.42,.15,.008),(.55,-.35,.008),(.32,-.75,.008)],(-1,-.4,0))
     return d
+def bandouliere(f):
+    """Câble enroulé à l'épaule (continuité, plans 32 à 38)."""
+    for o in [f.cab]+list(f.plug.children): o.hide_render=True
+    for i in range(3): torus(.265+.008*i,.0105,(0,-.004*i,.755-.016*i),f.mcab,f.root,rot=(0,R(48+3*i),0),sy=.66)
 def meteo(d,t):
     if 'rain' in d: d['rain'].set(t); d['sp'].set(t)
 def hug(f,r=.095):
