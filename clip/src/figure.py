@@ -6,7 +6,7 @@ NX=33
 def eyeshape(code):
     t=-np.cos(np.linspace(0,math.pi,NX)); c=np.sqrt(np.maximum(0,1-t*t)); r=1.0
     S={ 'E1':(.80,-.42+.10*c,-.42-.10*c), 'E2':(.80,.80*c,-.80*c), 'E3':(.80,.62*c-.15,.18*c-.15-.12*c*0),
-        'E4':(.26,.26*c,-.26*c), 'E5':(.95,.95*c,-.95*c), 'E6':(.72,.12*c+.0*t,-.62*c),
+        'E4':(.19,.19*c,-.19*c), 'E5':(.95,.95*c,-.95*c), 'E6':(.72,.12*c+.0*t,-.62*c),
         'E7':(.82,.13*c**.5,-.13*c**.5), 'E8':(.78,None,None), 'E9':(.75,.6*c+.16*np.sin(9*t)*c,-.6*c+.18*np.sin(7*t+1)*c),
         'E10':(.02,.02*c,-.02*c), 'E11':(.62,.62*c,-.62*c), 'E12':(.76,None,None), 'E13':(.74,.10*c,-.52*c)}
     w,hi,lo=S[code]
@@ -65,8 +65,9 @@ class Figure:
             else: setverts(s.o[n],vs)
         put('torso',*sweep(spine,rad,24,up=up),s.mc); s.spine=spine; s.rad=rad
         a=(.152 if H else .137)*w; put('tee',*sweep([pel+V((0,0,z)) for z in(-.042,-.04,.03)],[(a*.97,a*(.84 if H else .74)),(a,a*(.87 if H else .77)),(a*.9,a*.7)],24,up=up),s.mt)
+        if not H: s.o['tee'].hide_render=True
         # ourlet
-        put('hem',*sweep([pel+V((0,0,z)) for z in (-.018,-.012,.012,.036,.042)],[(x*w*(1.09 if H else 1),x*w*(.93 if H else .77)) for x in(.137,.143,.146,.143,.137)],24,up=up),s.mc)
+        put('hem',*sweep([pel+V((0,0,z)) for z in (-.018,-.012,.012,.036,.042)],[(x*w*(1.09 if H else 1.12),x*w*(.93 if H else .90)) for x in(.137,.143,.146,.143,.137)],24,up=up),s.mc)
         # poche kangourou
         if H:
             vs=[];fs=[];N=13
@@ -187,7 +188,7 @@ class Figure:
             for sg in(-1,1):
                 cyl(.080,.034,(sg*.326,0,-.01),org,s.ph,rot=(0,R(90),0),bev=.012); cyl(.072,.030,(sg*.299,0,-.01),pad,s.ph,rot=(0,R(90),0),bev=.012)
                 torus(.052,.004,(sg*.343,0,-.01),mat('copper','#b87443',.3,metal=1),s.ph,rot=(0,R(90),0)); cyl(.047,.004,(sg*.343,0,-.01),mat('memb','#5b5b60',.7),s.ph,rot=(0,R(90),0),bev=.001)
-        s.el=bpy.data.lights.new('el','POINT'); s.el.shadow_soft_size=.05; lo=bpy.data.objects.new('el',s.el); bpy.context.scene.collection.objects.link(lo); lo.parent=h; lo.location=(0,-.30,-.07)
+        s.el=bpy.data.lights.new('el','POINT'); s.el.shadow_soft_size=.05; lo=bpy.data.objects.new('el',s.el); bpy.context.scene.collection.objects.link(lo); lo.parent=h; lo.location=(0,-.30,-.07); lo.visible_glossy=False
         s.eye('E2')
     def _humanhead(s,hood,hat,hair):
         h=s.hd; sk=mat('shade','#1a1413',.9) if hood=='up' else s.ms; ball(.105,(0,0,.0),sk,h,scale=(.92,1,1.16)); ball(.016,(0,-.104,-.02),sk,h,scale=(1,1,1.3))

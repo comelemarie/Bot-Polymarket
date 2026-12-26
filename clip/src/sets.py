@@ -150,12 +150,14 @@ def mouse(loc=(0,0,0)):
             a=math.pi*k/K; vs.append((w*math.copysign(abs(math.cos(a))**.7,math.cos(a)),y,h*math.sin(a)**.62 if 0<k<K else 0))
     for i in range(N):
         for k in range(K): fs.append((i*(K+1)+k,i*(K+1)+k+1,(i+1)*(K+1)+k+1,(i+1)*(K+1)+k))
+    fs.append(tuple(i*(K+1) for i in range(N+1))+tuple(i*(K+1)+K for i in range(N,-1,-1)))
     o=mesh('mb',vs,fs,m,e); cyl(.010,.007,(0,.034,.0285),mat('wheel','#303238',.6),e,rot=(0,R(90),0),n=24)
     tube([(0,.008,.0372),(0,.025,.0352),(0,.045,.0275)],.0006,mat('ink','#000000',.6),e,n=6); tube(smoothpath([(0,.056,.008),(.01,.10,.004),(.05,.2,.004),(.03,.4,.004)],20),.0022,m,e,n=8); return e
 class Hand:
     """Main droite, poignet vers -Y. idx: levée de l'index 0..1. Maillage fusionné par remesh."""
-    def __init__(s,skin='#b27a5c',cloth='#5c5f66'):
-        s.root=empty('hand'); s.m=mat('hskin',skin,.5); s.o=mesh('hnd',[(0,0,0)],[],s.m,s.root)
+    def __init__(s,skin='#b27a5c',cloth='#5c5f66',watch=True,grip=False):
+        s.grip=grip
+        s.root=empty('hand'); s.m=mat('hskin'+skin,skin,.5 if skin!=cloth else .95); s.o=mesh('hnd',[(0,0,0)],[],s.m,s.root)
         r=s.o.modifiers.new('r','REMESH'); r.mode='VOXEL'; r.voxel_size=.0016; r.use_smooth_shade=True; q=s.o.modifiers.new('sm','SMOOTH'); q.iterations=9; q.factor=.5
         mc=mat('acloth'+cloth,cloth,.95,bump=.25,bscale=500,sheen=.4); s.sl=empty('sl',parent=s.root)
         w=V((0,-.088,.030)); dr=V((.10,-1,.13)).normalized(); s.w=w
@@ -163,11 +165,13 @@ class Hand:
         tube([w+dr*a for a,_,_ in L],[(b,c) for _,b,c in L],mc,s.sl,n=32,up=V((0,0,1)),sub=1)
         for i in range(26):
             a=2*math.pi*i/26; sd=dr.cross(V((0,0,1))).normalized(); u=sd.cross(dr); q=[w+dr*t+sd*(math.cos(a)*x*1.03)+u*(math.sin(a)*z*1.03) for t,x,z in((.034,.037,.031),(.045,.039,.033),(.056,.037,.0315))]; tube(q,.0012,mc,s.sl,n=5)
+        if watch: s._watch(w,dr)
+        s.set()
+    def _watch(s,w,dr):
         wb=mat('wband','#0b0b0d',.5); wc=w+dr*.012; ax=dr
         o=torus(.0315,.0052,wc,wb,s.sl,sx=1.0,sy=.80,n=48); o.rotation_euler=dr.to_track_quat('Z','Y').to_euler(); o.scale=(1,1,1.9)
         n=(V((0,0,1))-dr*dr.z).normalized(); f=empty('wf',wc+n*.0275,s.sl); f.rotation_euler=n.to_track_quat('Z','Y').to_euler(); cyl(.0195,.0085,(0,0,.001),mat('wcase','#101114',.3,metal=.6),f); cyl(.0165,.001,(0,0,.0056),mat('wglass','#020203',.05,coat=1),f,bev=.0002); torus(.0178,.0011,(0,0,.0055),mat('alu2','#6d7078',.25,metal=1),f)
         for a in(.5,2.4): box((.0012,.010,.0004),(.005*math.sin(a),.005*math.cos(a),.0063),mat('needle','#cfd2d6',.4),f,bev=0,rot=(0,0,-a))
-        s.set()
     def set(s,idx=0,mid=0,tr=(0,0,0)):
         C=[] # chaînes de sphères
         def chain(p,r,n=9):
@@ -176,11 +180,15 @@ class Hand:
         for a,b in zip(w,k): chain([a,V(a).lerp(V(b),.5)+V((0,0,.002)),b],[.0175,.0175,.0125],40)
         for i in range(16): t=i/15; chain([V((-.022,-.025-.03*t,.036)),V((.020,-.030-.03*t,.034))],[.014,.013],5)
         L=[(.036,.0095,.0075),(.040,.0098,.0078),(.037,.0092,.0072),(.027,.008,.0062)]
-        for j,(b,(ln,r1,r2)) in enumerate(zip(k,L)):
-            up=[idx,mid,0,0][j]; b=V(b); fx=[-.012,-.0085,.028,.037][j]; 
-            m1=b+V(((fx-b.x)*.5,ln*.62,.005+.020*up)); m2=b+V(((fx-b.x)*.9,ln*1.12,-.006+.030*up)); t=b+V((fx-b.x,ln*1.45,[-.0165,-.0165,-.022,-.027][j]+.044*up)); chain([b,m1,m2,t],[r1*1.22,r1,r1*.93,r2],8)
-            if j<4: s_=(t-m2).normalized()
-        chain([(-.018,-.070,.028),(-.036,-.040,.028),(-.0405,-.012,.021),(-.0375,.012,.0165)],[.0165,.0145,.0105,.0085],10)
+        if s.grip:
+            for b,(ln,r1,r2) in zip(k,L): b=V(b); chain([b,b+V((0,ln*.80,-.002)),b+V((0,ln*1.02,-.026)),b+V((0,ln*.45,-.042)),b+V((0,ln*.12,-.034))],[r1*1.2,r1,r1*.95,r2*1.05,r2],8)
+            chain([(-.018,-.070,.028),(-.038,-.040,.026),(-.047,-.008,.024),(-.052,.018,.030)],[.0165,.0145,.0110,.0088],10)
+        else:
+         for j,(b,(ln,r1,r2)) in enumerate(zip(k,L)):
+             up=[idx,mid,0,0][j]; b=V(b); fx=[-.012,-.0085,.028,.037][j]; 
+             m1=b+V(((fx-b.x)*.5,ln*.62,.005+.020*up)); m2=b+V(((fx-b.x)*.9,ln*1.12,-.006+.030*up)); t=b+V((fx-b.x,ln*1.45,[-.0165,-.0165,-.022,-.027][j]+.044*up)); chain([b,m1,m2,t],[r1*1.22,r1,r1*.93,r2],8)
+             if j<4: s_=(t-m2).normalized()
+         chain([(-.018,-.070,.028),(-.036,-.040,.028),(-.0405,-.012,.021),(-.0375,.012,.0165)],[.0165,.0145,.0105,.0085],10)
         vs=[];fs=[]; u=[(math.sin(math.pi*i/6)*math.cos(2*math.pi*j/10),math.sin(math.pi*i/6)*math.sin(2*math.pi*j/10),math.cos(math.pi*i/6)) for i in range(1,6) for j in range(10)]+[(0,0,1),(0,0,-1)]
         F=[(i*10+j,(i+1)*10+j,(i+1)*10+(j+1)%10,i*10+(j+1)%10) for i in range(4) for j in range(10)]+[(50,j,(j+1)%10) for j in range(10)]+[(51,40+(j+1)%10,40+j) for j in range(10)]
         for p,r in C:

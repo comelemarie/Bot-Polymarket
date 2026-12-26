@@ -13,8 +13,8 @@ def reset(w=960,h=540,spp=16):
     _m.clear()
     SC=s=bpy.context.scene
     s.render.engine='CYCLES'; c=s.cycles
-    c.samples=spp; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.use_adaptive_sampling=False
-    c.max_bounces=5; c.diffuse_bounces=2; c.glossy_bounces=3; c.transmission_bounces=3; c.transparent_max_bounces=12
+    c.samples=spp; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_quality='FAST'; c.use_light_tree=False; c.use_adaptive_sampling=False
+    c.max_bounces=4; c.diffuse_bounces=1; c.glossy_bounces=2; c.transmission_bounces=3; c.transparent_max_bounces=12
     c.caustics_reflective=c.caustics_refractive=False; c.sample_clamp_indirect=4; c.sample_clamp_direct=20
     s.render.resolution_x=w; s.render.resolution_y=h; s.render.use_persistent_data=True
     s.view_settings.view_transform='AgX'; s.view_settings.look='AgX - Medium High Contrast'
