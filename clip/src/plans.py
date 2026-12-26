@@ -49,7 +49,7 @@ def p13():
     d=rue('rain',R(-38),KNEEL,'E5'); f=d['f']; hug(f); area((-1.0,-1.5,.9),(0,0,.3),.6,'#b8ccff',16)
     def up(t,b):
         meteo(d,t); sing(f,t,b,'E5',KNEEL,amp=.75,g0=.45)
-        if 142<=b<146: cam((-.95,-1.30,.34),(.0,-.02,.36),58,3.2,(-.05,-.1,.42))
+        if 142<=b<146: cam((-1.02,-1.42,.40),(.0,-.02,.43),52,3.2,(-.05,-.1,.42))
         else: camB(1.05*ss(b,131,152))
     return up
 # ------------------------------------------------ cadre D
@@ -99,7 +99,7 @@ def p29():
     area((.5,.7,.7),(0,0,.03),.5,'#ffe2c4',9); area((-.7,-.9,1.0),(0,-.3,.2),.8,'#86a8e8',22); R_=Rain(260,(-1.2,1.4),(-2.6,-.9),2.4,.12,8,.0016); R_.o.location.z=-.6
     def up(t,b):
         R_.set(t); x=keys(b,[(346,.055),(352.6,.055),(354.8,.012),(355.4,.012),(356,-.036)]); G.location=(x,.008,.003+.002*wob(t)); G.rotation_euler=(.03*wob(t*.8),0,0)
-        w=ss(b,346,347)*(1-ss(b,351.4,352.4)); s=math.sin(math.pi*(b-346)); away=1-(1-ss(b,351.4,352.8)); G2.location=(-.068+.017*s-.02*away,.026+.10*away,.012+.004*abs(s)+.15*away); G2.rotation_euler=(.12*s,.15*s,0)
+        w=ss(b,346,347)*(1-ss(b,351.4,352.4)); s=math.sin(math.pi*(b-346)); away=1-(1-ss(b,351.4,352.8)); [setattr(o,'hide_render',b>353.1) for o in G2.children_recursive]; G2.location=(-.040+.011*s-.0*away,.026+.10*away,.012+.004*abs(s)+.15*away); G2.rotation_euler=(.12*s,.15*s,0)
         on=ss(b,356,356.4); fl=on*(1 if b>357 else .6+.4*math.sin(t*60)); setemit(led,'#ffd9a0',2+12*fl); lp.data.energy=1.1*fl
         fr.pose(pel=(0,0,.72),lean=(.28,0),head=(.34+.03*wob(t*.6),.10,.0),hl=(-.3,-.1,.9),hr=(.3,-.1,.9))
         cam((.10-.03*ss(b,346,358),.49,.150),(-.045,.0,.062),52,4,(-.06,.03,.035))
@@ -142,7 +142,7 @@ def p39():
             for x in T[0][1]: x.location.z=.20+.13*max(0,math.sin(math.pi*((b/2)%1)))**.6
             vc.rotation_euler.z=2.6+.25*math.sin(math.pi*b/2); w.rotation_euler.y=.035*math.sin(2*math.pi*b); w.location.z=.02*n; r.location.z=.03*n; ck.rotation_euler.y=.12*math.sin(4*math.pi*b); ck.location.z=.03*(1-n); fn[1].rotation_euler.y=t*21
             for i,p in enumerate(pt): p.data.energy=70*(.35+.65*hit(b+i/3,3))
-            if 490<=b<493: cam((-.05,-3.0,.95),(.72,-.6,.92),36,3.2,(.98,-1.4,1.2))
+            if 490<=b<493: cam((-.35,-3.75,1.10),(.66,-.6,1.02),34,3.5,(.98,-1.4,1.2))
             else: cam((.30-.10*ss(b,486,496),-4.15+.25*ss(b,486,496),1.42),(.20,.1,.86),29)
     return up
 if __name__=='__main__':

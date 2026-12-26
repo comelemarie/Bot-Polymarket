@@ -92,7 +92,7 @@ def sky(mode):
     nt.links.new(tc.outputs['Object'],n.inputs['Vector']); nt.links.new(n.outputs[0],r.inputs[0]); nt.links.new(r.outputs[0],I['Emission Color']); I['Emission Strength'].default_value=.55; return m
 def rainm(): return mat('rain','#a9c0e0',.2,emit=.35,alpha=.30)
 class Rain:
-    def __init__(s,n=700,x=(-2.2,2.2),y=(-3.2,5),z=4.2,L=.16,seed=3,r=.0014):
+    def __init__(s,n=700,x=(-2.2,2.2),y=(-1.9,5),z=4.2,L=.16,seed=3,r=.0014):
         g=random.Random(seed); s.p=np.array([(g.uniform(*x),g.uniform(*y),g.uniform(0,z),g.uniform(.8,1.25)) for _ in range(n)]); s.z=z; s.L=L;s.r=r
         s.o=mesh('rain',[(0,0,0)]*(n*4),[(4*i,4*i+1,4*i+2,4*i+3) for i in range(n)],rainm()); s.o.visible_shadow=False; s.set(0)
     def set(s,t,sp=6.5,wind=.10):
